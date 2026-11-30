@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-  const frameName = n => `F${String(n).padStart(4, '0')}`;
+  const frameName = n => `Frame ${n}`;
   const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
   const grip = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4m8-8 4 4-4 4M4 12h16"/></svg>';
 
@@ -12,6 +12,16 @@
       this.layout = 'wipe'; this.split = 50; this.sourceVisible = false;
       this.playing = false; this.time = 0;
       this.root.classList.add('comparison-viewer');
+      document.addEventListener('click', event => {
+        const menu = this.root.querySelector('.cv-options');
+        if (menu?.open && !menu.contains(event.target)) menu.open = false;
+      });
+      this.root.addEventListener('keydown', event => {
+        const menu = this.root.querySelector('.cv-options');
+        if (event.key === 'Escape' && menu?.open) {
+          menu.open = false; menu.querySelector('summary').focus(); event.stopPropagation();
+        }
+      });
     }
     configure(options) {
       this.pause(); this.abort?.abort(); this.abort = new AbortController();
@@ -22,24 +32,25 @@
       this.lastTime = Math.max(0, this.sample.duration - 1 / 30);
       this.root.dataset.layout = this.layout;
       const cell = (method, side) => `<figure class="cv-cell cv-${side}"><video muted playsinline preload="none" poster="${escape(method.poster)}" aria-label="${escape(method.label)}, ${escape(this.sample.title)}"></video></figure>`;
-      const label = (method, side) => `<div class="cv-label cv-label-${side}"><strong>${escape(method.label)}</strong><span>${escape(method.note || '')}</span></div>`;
+      const label = (method, side) => `<div class="cv-label cv-label-${side}" title="${escape(method.note || method.label)}"><strong>${escape(method.label)}</strong></div>`;
       const marks = this.sample.earlier !== undefined ? `<button type="button" data-cv-jump="earlier">Earlier view</button><button type="button" data-cv-jump="revisit">Revisit</button>` : `<button type="button" data-cv-restart>Restart</button>`;
+      this.root.classList.toggle('cv-has-reference', !!options.reference);
       this.root.innerHTML = `
         <div class="cv-heading"><div class="cv-title"><strong>${escape(this.sample.scene)} · ${escape(this.sample.style)}</strong><span>${escape(options.subtitle || '')}</span></div>
-          <div class="cv-view-controls"><div class="cv-layouts" role="group" aria-label="Comparison layout"><button type="button" data-cv-layout="wipe" aria-pressed="${this.layout === 'wipe'}">Drag to compare</button><button type="button" data-cv-layout="side" aria-pressed="${this.layout === 'side'}">Side by side</button></div>${options.source ? `<button type="button" class="cv-source-toggle" aria-expanded="${this.sourceVisible}" aria-controls="${this.root.id}-source">${this.sourceVisible ? 'Hide' : 'Show'} source</button>` : ''}</div>
+          <details class="cv-options"><summary>View options</summary><div class="cv-options-panel"><div class="cv-layouts" role="group" aria-label="Comparison layout"><button type="button" data-cv-layout="wipe" aria-pressed="${this.layout === 'wipe'}">Split view</button><button type="button" data-cv-layout="side" aria-pressed="${this.layout === 'side'}">Side by side</button></div><div class="cv-jumps">${marks}${options.onDetails ? '<button type="button" data-cv-detail>Frame pairs ↗</button>' : ''}<button type="button" class="cv-center" ${this.layout === 'side' ? 'hidden' : ''}>Center split</button>${options.source ? `<button type="button" class="cv-source-toggle" aria-expanded="${this.sourceVisible}" aria-controls="${this.root.id}-source">${this.sourceVisible ? 'Hide' : 'Show'} source</button>` : ''}</div><span class="cv-phase"></span></div></details>
         </div>
+        <div class="cv-viewer-body"><div class="cv-main">
         <div class="cv-stage" style="--split:${this.split}%">
           ${cell(options.left, 'left')}${cell(options.right, 'right')}
           <div class="cv-labels">${label(options.left, 'left')}${label(options.right, 'right')}</div>
           <div class="cv-divider" aria-hidden="true"><span>${grip}</span></div>
           <input type="range" class="cv-wipe" min="0" max="100" step="1" value="${this.split}" aria-label="Comparison split, ${escape(options.left.label)} on the left" ${this.layout === 'side' ? 'hidden' : ''}>
         </div>
-        <div class="cv-hint-row"><p class="cv-hint">${this.layout === 'wipe' ? 'Drag the divider to compare the same frame.' : 'Both full frames share the same playback position.'}</p><button type="button" class="cv-center" ${this.layout === 'side' ? 'hidden' : ''}>Center split</button></div>
+        <div class="cv-transport"><button type="button" class="cv-play"><span aria-hidden="true">▶</span><span class="cv-play-label">Play sequence</span></button><input type="range" class="cv-timeline" min="0" max="${this.lastTime}" step="${1 / 30}" value="${this.time}" aria-label="Comparison playback position"><span class="cv-time"></span></div>
+        </div>
+        ${options.reference ? `<aside class="cv-reference"><div><p class="cv-reference-title">Earlier appearance</p><p class="cv-reference-meta">StyleRecall · ${frameName(this.sample.earlier)}</p></div><button type="button" class="cv-reference-image" data-cv-detail aria-label="Inspect earlier and revisited frame pairs"><img src="${escape(options.reference.image)}" alt="StyleRecall's earlier generated appearance at ${frameName(this.sample.earlier)}" width="960" height="544"></button><p>The view returns after ${this.sample.gap.toFixed(1)} seconds. Compare the trees, paving and watercolor texture.</p><button class="cv-frame-link" type="button" data-cv-detail>Frame pairs ↗</button></aside>` : ''}
+        </div>
         ${options.source ? `<div class="cv-source" id="${this.root.id}-source" ${this.sourceVisible ? '' : 'hidden'}><figure><video muted playsinline preload="none" poster="${escape(options.source.poster)}" aria-label="Source rendering, ${escape(this.sample.title)}"></video><figcaption>Source rendering · Synchronized with both methods</figcaption></figure></div>` : ''}
-        <div class="cv-transport"><button type="button" class="cv-play"><span aria-hidden="true">▶</span><span class="cv-play-label">Play full sequence</span></button><span class="cv-time"></span></div>
-        <div class="cv-timeline-wrap"><input type="range" class="cv-timeline" min="0" max="${this.lastTime}" step="${1 / 30}" value="${this.time}" aria-label="Comparison playback position"></div>
-        <div class="cv-bottom"><span class="cv-phase"></span><div class="cv-jumps">${marks}${options.onDetails ? '<button type="button" data-cv-detail>Inspect frame pairs</button>' : ''}</div></div>
-        ${options.reference ? `<div class="cv-reference"><button type="button" class="cv-reference-image" data-cv-detail aria-label="Inspect earlier and revisited frame pairs"><img src="${escape(options.reference.image)}" alt="StyleRecall's earlier generated appearance at ${frameName(this.sample.earlier)}" width="960" height="544"></button><div><p class="cv-reference-title">Earlier StyleRecall appearance <span>${frameName(this.sample.earlier)}</span></p><p>The same view returns ${this.sample.gap.toFixed(1)} seconds later. Compare the trees, paving and watercolor texture.</p></div></div>` : ''}
         <p class="cv-status" role="status"></p>`;
       this.videos = [...this.root.querySelectorAll('video')];
       this.range = this.root.querySelector('.cv-timeline');
@@ -85,13 +96,16 @@
       this.root.querySelector('.cv-stage').style.setProperty('--split', `${this.split}%`);
       const range = this.root.querySelector('.cv-wipe'); range.value = this.split;
       range.setAttribute('aria-valuetext', `${this.options.left.label}: ${this.split} percent; ${this.options.right.label}: ${100 - this.split} percent`);
+      const opacity = fraction => this.layout === 'side' ? 1 : Math.max(0, Math.min(1, (fraction - 8) / 17));
+      this.root.querySelector('.cv-label-left').style.opacity = opacity(this.split);
+      this.root.querySelector('.cv-label-right').style.opacity = opacity(100 - this.split);
     }
     setLayout(layout) {
       this.layout = layout; this.root.dataset.layout = layout;
       this.root.querySelectorAll('[data-cv-layout]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cvLayout === layout)));
       this.root.querySelector('.cv-wipe').hidden = layout !== 'wipe';
       this.root.querySelector('.cv-center').hidden = layout !== 'wipe';
-      this.root.querySelector('.cv-hint').textContent = layout === 'wipe' ? 'Drag the divider to compare the same frame.' : 'Both full frames share the same playback position.';
+      this.setSplit(this.split);
     }
     load() {
       if (!this.loading) {
@@ -191,7 +205,7 @@
     renderPlay() {
       if (!this.playButton) return;
       this.playButton.firstElementChild.textContent = this.playing ? 'Ⅱ' : '▶';
-      const label = this.playing ? 'Pause' : this.preview ? 'Play full sequence' : this.time >= this.lastTime - .04 ? 'Replay' : 'Play';
+      const label = this.playing ? 'Pause' : this.preview ? 'Play sequence' : this.time >= this.lastTime - .04 ? 'Replay' : 'Play';
       this.playButton.querySelector('.cv-play-label').textContent = label;
       this.playButton.setAttribute('aria-label', `${label}, synchronized comparison`);
     }

@@ -9,8 +9,8 @@
   const standalone = new Set();
   const $ = (selector, parent = document) => parent.querySelector(selector);
   const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)];
-  const frameName = frame => `F${String(frame).padStart(4, '0')}`;
-  const methodName = baseline => baseline === 'off' ? 'StyleRecall w/o history' : 'TeleStyle (original)';
+  const frameName = frame => `Frame ${frame}`;
+  const methodName = baseline => baseline === 'off' ? 'History off' : 'TeleStyle (original)';
   const fullVideo = $('#full-video');
   let presentationVersion = 0, overviewMode = 'quick', fullLoadPromise = null;
   function pauseOthers(except) {
@@ -41,7 +41,7 @@
         sample, initialTime,
         subtitle: `${sample.kind} · ${sample.gap.toFixed(1)} s apart`,
         left: {label: baseline === 'off' ? 'History off' : methodName(baseline), note: baseline === 'off' ? 'Same trained checkpoint' : 'Original backbone', src: sample.videos[baseline], poster: `assets/images/${sample.key}-${baseline}-revisit.webp`},
-        right: {label: 'StyleRecall', note: baseline === 'off' ? 'History on · S+I' : 'Scene + image retrieval', src: sample.videos.ours, poster: `assets/images/${sample.key}-ours-revisit.webp`},
+        right: {label: 'StyleRecall', note: baseline === 'off' ? 'History on' : '', src: sample.videos.ours, poster: `assets/images/${sample.key}-ours-revisit.webp`},
         onDetails: () => openEvidence(this.sample, this.baseline),
         reference: this.hero ? {image: `assets/images/${sample.key}-ours-earlier.webp`} : null
       });
@@ -51,7 +51,7 @@
   let selectedCase = coreCases[0], selectedBaseline = 'original';
   const hero = new PairPlayer($('#hero-player'), media.find(sample => sample.key === 'exact'), 'off', true);
   const comparison = new PairPlayer($('#comparison-player'), selectedCase, selectedBaseline);
-  const caseNames = {dynamic:'Dynamic Object Reappearance', exact:'Same-View Revisit', aligned:'Changed-View Revisit'};
+  const caseNames = {dynamic:'Returning character', exact:'Same-view revisit', aligned:'Changed-view revisit'};
   $('#case-tabs').innerHTML = coreCases.map((sample, i) => `<button class="case-tab" id="case-${sample.key}" type="button" role="tab" aria-controls="comparison-panel" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-case="${sample.key}"><img src="${sample.poster}" alt="" width="160" height="91" loading="lazy"><div><strong>${caseNames[sample.key]}</strong><span>${sample.scene} · ${sample.style}</span></div></button>`).join('');
   function chooseCase(sample) {
     selectedCase = sample; comparison.setCase(sample, selectedBaseline);
@@ -82,6 +82,35 @@
     }
   });
 
+  const comparisonTabs = $$('[data-comparison-tab]');
+  function selectComparisonStudy(study) {
+    pauseOthers();
+    $('#revisit-study').hidden = study !== 'revisits';
+    $('#smallcity-comparisons').hidden = study !== 'systems';
+    comparisonTabs.forEach(tab => {
+      const selected = tab.dataset.comparisonTab === study;
+      tab.setAttribute('aria-selected', String(selected)); tab.tabIndex = selected ? 0 : -1;
+    });
+  }
+  comparisonTabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => selectComparisonStudy(tab.dataset.comparisonTab));
+    tab.addEventListener('keydown', event => {
+      let next;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') next = 1 - i;
+      if (event.key === 'Home') next = 0;
+      if (event.key === 'End') next = 1;
+      if (next !== undefined) { event.preventDefault(); comparisonTabs[next].focus(); comparisonTabs[next].click(); }
+    });
+  });
+  function applyStudyHash() {
+    if (location.hash === '#smallcity-comparisons') {
+      selectComparisonStudy('systems');
+      $('#revisits').scrollIntoView({behavior:'instant'});
+    }
+  }
+  window.addEventListener('hashchange', applyStudyHash);
+  applyStudyHash();
+
   const playerObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       const player = entry.target === hero.root ? hero : comparison;
@@ -91,19 +120,36 @@
   }, {threshold:[0,.28]});
   players.forEach(player => playerObserver.observe(player.root));
 
+  const indices = keys => keys.map(key => media.findIndex(sample => sample.key === key));
+  const selectedKeys = ['smallcity-anime', 'airport-watercolor', 'downtown-character', 'gs-shop'];
+  const moreKeys = ['dynamic', 'airport', 'aligned', 'exact'];
+  const gsKeys = ['gs-art', 'gs-plants', 'gs-retail', 'gs-grocery', 'gs-room', 'gs-shop'];
   const galleryGroups = {
-    ue: media.map((sample, i) => sample.scene !== '3DGS' && !sample.featured ? i : -1).filter(i => i >= 0),
-    gs: media.map((sample, i) => sample.scene === '3DGS' ? i : -1).filter(i => i >= 0),
-    smallcity: media.map((sample, i) => sample.featured ? i : -1).filter(i => i >= 0)
+    ue: indices([...selectedKeys, 'smallcity-watercolor', ...moreKeys]),
+    gs: indices(gsKeys),
+    smallcity: indices(['smallcity-anime', 'smallcity-watercolor'])
   };
-  function renderGallery(root, group) {
-    root.innerHTML = galleryGroups[group].map(i => {
+  const displayTitles = {
+    'smallcity-anime':'Small City', 'smallcity-watercolor':'Small City',
+    'airport-watercolor':'Airport arrivals', 'downtown-character':'Downtown in motion',
+    'dynamic':'A returning character', 'airport':'Airport concourse',
+    'exact':'Downtown revisit', 'aligned':'A different view',
+    'gs-shop':'Neighborhood shop', 'gs-art':'Art gallery', 'gs-plants':'Plant-filled interior',
+    'gs-retail':'Retail interior', 'gs-grocery':'Grocery store', 'gs-room':'Living room'
+  };
+  const displayTitle = sample => displayTitles[sample.key] || sample.title;
+  function renderGallery(root, group, keys) {
+    root.innerHTML = indices(keys).map(i => {
       const sample = media[i];
-      return `<article class="gallery-card"><button type="button" class="gallery-open" data-gallery="${i}" data-group="${group}" aria-label="Open ${sample.title}, ${sample.style}"><video muted loop playsinline preload="none" poster="${sample.poster}" data-preview="${sample.videos.ours}" aria-hidden="true"></video><span class="gallery-style">${sample.style}</span><span class="gallery-play" aria-hidden="true">▶</span></button><div class="gallery-caption"><div><h3>${sample.title}</h3><p>${sample.scene} · ${sample.kind}</p></div><span class="gallery-time">${sample.duration.toFixed(0)} s</span></div></article>`;
+      const medium = sample.scene === '3DGS' ? 'Reconstructed scene' : 'Rendered scene';
+      const detail = sample.evidence ? 'Revisit frames' : 'Source video';
+      return `<article class="gallery-card"><button type="button" class="gallery-open" data-gallery="${i}" data-group="${group}" aria-label="Open ${displayTitle(sample)}, ${sample.style}"><video muted loop playsinline preload="none" poster="${sample.poster}" data-preview="${sample.videos.ours}" aria-hidden="true"></video><span class="gallery-style">${sample.style}</span><span class="gallery-play" aria-hidden="true">▶</span></button><div class="gallery-caption"><div><h3>${displayTitle(sample)}</h3><p>${medium} · ${detail}</p></div><span class="gallery-time">${sample.duration.toFixed(0)} s</span></div></article>`;
     }).join('');
   }
-  renderGallery($('#gallery-grid'), 'ue');
-  renderGallery($('#applications-grid'), 'gs');
+  renderGallery($('#gallery-grid'), 'ue', selectedKeys);
+  renderGallery($('#gallery-more-grid'), 'ue', moreKeys);
+  renderGallery($('#applications-grid'), 'gs', gsKeys.slice(0, 3));
+  renderGallery($('#applications-more-grid'), 'gs', gsKeys.slice(3));
   $$('[data-gallery]').forEach(button => {
     const video = $('video', button); standalone.add(video);
     button.addEventListener('click', () => openGallery(Number(button.dataset.gallery), button.dataset.group));
@@ -130,13 +176,13 @@
     if (!sample.videos[mode]) mode = 'ours';
     galleryMode = mode;
     galleryLoading = true; galleryRequestedTime = time; galleryShouldPlay = play;
-    $('#gallery-dialog-title').textContent = sample.title;
+    $('#gallery-dialog-title').textContent = displayTitle(sample);
     $('#gallery-kind').textContent = `${sample.scene} · ${sample.style}`;
     $('#gallery-position').textContent = `${galleryGroups[galleryGroup].indexOf(galleryIndex) + 1} / ${galleryGroups[galleryGroup].length}`;
     $('#gallery-caption').textContent = `${mode === 'ours' ? 'StyleRecall (S+I)' : 'Source rendered video'} · ${frameName(sample.start)}–${frameName(sample.end)} · 30 fps${mode === 'ours' && sample.frame0Note ? ' · ' + sample.frame0Note : ''}`;
     $('#gallery-content-modes').hidden = !sample.videos.source;
     $('#gallery-frames').hidden = !sample.evidence;
-    $('#gallery-style-modes').hidden = galleryGroup !== 'smallcity';
+    $('#gallery-style-modes').hidden = !sample.featured;
     $$('[data-gallery-style]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.galleryStyle === sample.style)));
     $$('[data-gallery-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.galleryMode === mode)));
     galleryVideo.pause(); galleryVideo.poster = mode === 'ours' ? sample.poster : '';
@@ -179,7 +225,7 @@
     $('#evidence-dialog > .section-note').textContent = sample.evidence ? 'Full frames from the recorded sequence. Source renderings show the camera views; the StyleRecall row shows their generated appearances.' : 'Each row compares a method with its own earlier appearance. Detail crops use the same image coordinates for both methods at each time.';
     evidenceDialog.showModal();
   }
-  $('#open-evidence').addEventListener('click', () => openEvidence(selectedCase, selectedBaseline));
+  $('#open-evidence')?.addEventListener('click', () => openEvidence(selectedCase, selectedBaseline));
   $('#evidence-full').addEventListener('click', () => setCrop(false));
   $('#evidence-detail').addEventListener('click', () => setCrop(true));
   $('#open-method').addEventListener('click', () => { pauseOthers(); $('#figure-dialog').showModal(); });
