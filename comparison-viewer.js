@@ -48,7 +48,7 @@
         </div>
         <div class="cv-transport"><button type="button" class="cv-play"><span aria-hidden="true">▶</span><span class="cv-play-label">Play sequence</span></button><input type="range" class="cv-timeline" min="0" max="${this.lastTime}" step="${1 / 30}" value="${this.time}" aria-label="Comparison playback position"><span class="cv-time"></span></div>
         </div>
-        ${options.reference ? `<aside class="cv-reference"><div><p class="cv-reference-title">Earlier appearance</p><p class="cv-reference-meta">StyleRecall · ${frameName(this.sample.earlier)}</p></div><button type="button" class="cv-reference-image" data-cv-detail aria-label="Inspect earlier and revisited frame pairs"><img src="${escape(options.reference.image)}" alt="StyleRecall's earlier generated appearance at ${frameName(this.sample.earlier)}" width="960" height="544"></button><p>The view returns after ${this.sample.gap.toFixed(1)} seconds. Compare the trees, paving and watercolor texture.</p><button class="cv-frame-link" type="button" data-cv-detail>Frame pairs ↗</button></aside>` : ''}
+        ${options.reference ? `<aside class="cv-reference"><div class="cv-reference-head"><p class="cv-reference-kicker">Reference · ${frameName(this.sample.earlier)}</p><p class="cv-reference-title">Earlier appearance</p><p class="cv-reference-meta">StyleRecall output</p></div><button type="button" class="cv-reference-image" data-cv-detail aria-label="Inspect earlier and revisited frame pairs"><img src="${escape(options.reference.image)}" alt="StyleRecall's earlier generated appearance at ${frameName(this.sample.earlier)}" width="960" height="544"><span class="cv-reference-zoom" aria-hidden="true">Compare ↗</span></button><p class="cv-reference-copy">View returns after <strong>${this.sample.gap.toFixed(1)} s</strong>. Compare the trees, paving and watercolor texture.</p><button class="cv-frame-link" type="button" data-cv-detail><span>Inspect frame pairs</span><span aria-hidden="true">↗</span></button></aside>` : ''}
         </div>
         ${options.source ? `<div class="cv-source" id="${this.root.id}-source" ${this.sourceVisible ? '' : 'hidden'}><figure><video muted playsinline preload="none" poster="${escape(options.source.poster)}" aria-label="Source rendering, ${escape(this.sample.title)}"></video><figcaption>Source rendering · Synchronized with both methods</figcaption></figure></div>` : ''}
         <p class="cv-status" role="status"></p>`;
@@ -63,7 +63,11 @@
       this.range.addEventListener('input', () => this.seek(Number(this.range.value)));
       this.root.querySelectorAll('[data-cv-jump]').forEach(b => b.addEventListener('click', () => this.seek((this.sample[b.dataset.cvJump] - this.sample.start) / 30)));
       this.root.querySelector('[data-cv-restart]')?.addEventListener('click', () => this.seek(0));
-      this.root.querySelectorAll('[data-cv-detail]').forEach(b => b.addEventListener('click', () => this.options.onDetails?.()));
+      this.root.querySelectorAll('[data-cv-detail]').forEach(b => {
+        b.addEventListener('click', () => this.options.onDetails?.());
+        b.addEventListener('pointerenter', () => this.options.onWarmDetails?.(), {once: true});
+        b.addEventListener('focus', () => this.options.onWarmDetails?.(), {once: true});
+      });
       this.root.querySelector('.cv-source-toggle')?.addEventListener('click', e => {
         this.sourceVisible = !this.sourceVisible;
         this.root.querySelector('.cv-source').hidden = !this.sourceVisible;

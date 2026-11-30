@@ -47,21 +47,24 @@
   $('#retrieval-output').src = data.retrieval.output;
   function retrieval(branch) {
     const selection = data.retrieval.branches.find(b => b.key === branch);
-    $('#retrieval-history').innerHTML = selection.frames.map((item, i) => `<figure><img src="${item.image}" alt="Selected historical patches at ${frame(item.frame)}." width="960" height="544" loading="lazy"><figcaption>${frame(item.frame)}</figcaption></figure>`).join('');
-    $('#retrieval-description').textContent = branch === 'S' ? 'Geometry and material appearance identify complementary historical views.' : 'Source-image features provide a complementary set of historical views.';
+    $('#retrieval-history').innerHTML = selection.frames.map(item => `<figure class="patch-tile"><img src="${item.image}" alt="Selected historical patches at ${frame(item.frame)}." width="960" height="544" loading="lazy"><figcaption class="patch-badge">${frame(item.frame)}</figcaption></figure>`).join('');
+    $('#retrieval-description').textContent = branch === 'S' ? 'Highlighted patches show the historical references selected by scene geometry and material appearance for frame 260.' : 'Highlighted patches show the complementary historical references selected by source-image features for frame 260.';
+    const meta = $('#retrieval-branch-meta');
+    if (meta) meta.textContent = `${selection.title} · ${selection.frames.length} views`;
     $$('[data-retrieval]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.retrieval === branch)));
   }
   $$('[data-retrieval]').forEach(b => b.addEventListener('click', () => retrieval(b.dataset.retrieval)));
   retrieval('S');
 
   let studyTime = 'earlier';
-  function renderStudy() {
+  function renderStudy(eager = false) {
     const study = data.styleStudies.find(s => s.key === $('#study-scene').value);
-    $('#style-study-grid').innerHTML = study.variants.map(v => `<figure><img src="${v[studyTime]}" alt="${study.title}, ${v.label}, ${studyTime} at ${frame(study[studyTime])}." width="960" height="544" loading="lazy"><figcaption>${v.label}</figcaption></figure>`).join('');
-    $('#style-study-caption').textContent = `${study.title} · ${frame(study[studyTime])} · ${study.gap.toFixed(1)} s between the two views · Sampled output frames.`;
+    const loadAttr = eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+    $('#style-study-grid').innerHTML = study.variants.map(v => `<figure><img src="${v[studyTime]}" alt="${study.title}, ${v.label}, ${studyTime} at ${frame(study[studyTime])}." width="960" height="544" ${loadAttr} decoding="async"><figcaption>${v.label}</figcaption></figure>`).join('');
+    $('#style-study-caption').textContent = `${study.title} · ${frame(study[studyTime])} · ${study.gap.toFixed(1)} s between views`;
     $$('[data-study-time]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.studyTime === studyTime)));
   }
-  $('#study-scene').addEventListener('change', renderStudy);
-  $$('[data-study-time]').forEach(b => b.addEventListener('click', () => { studyTime = b.dataset.studyTime; renderStudy(); }));
-  renderStudy();
+  $('#study-scene').addEventListener('change', () => renderStudy(true));
+  $$('[data-study-time]').forEach(b => b.addEventListener('click', () => { studyTime = b.dataset.studyTime; renderStudy(true); }));
+  renderStudy(false);
 })();

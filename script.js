@@ -4,7 +4,7 @@
   if (!Array.isArray(media)) return;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const hoverDevice = window.matchMedia('(hover:hover) and (pointer:fine)');
-  const coreCases = ['exact', 'aligned', 'dynamic'].map(key => media.find(sample => sample.key === key));
+  const coreCases = ['dynamic', 'aligned', 'exact'].map(key => media.find(sample => sample.key === key));
   const players = new Set();
   const standalone = new Set();
   const $ = (selector, parent = document) => parent.querySelector(selector);
@@ -30,6 +30,19 @@
     });
   }
 
+  const warmedImages = new Set();
+  function warmImage(src) {
+    if (!src || warmedImages.has(src)) return;
+    warmedImages.add(src);
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+  }
+  function evidenceUrls(sample, baseline) {
+    if (sample.evidence) return [sample.evidence.source.earlier, sample.evidence.source.revisit, sample.evidence.ours.earlier, sample.evidence.ours.revisit];
+    return ['earlier', 'revisit'].flatMap(time => [`assets/images/${sample.key}-${baseline}-${time}.webp`, `assets/images/${sample.key}-ours-${time}.webp`]);
+  }
+
   class PairPlayer extends window.StyleRecallComparison {
     constructor(root, sample, baseline, hero = false) {
       super(root, pauseOthers); this.hero = hero;
@@ -43,6 +56,7 @@
         left: {label: baseline === 'off' ? 'History off' : methodName(baseline), note: baseline === 'off' ? 'Same trained checkpoint' : 'Original backbone', src: sample.videos[baseline], poster: `assets/images/${sample.key}-${baseline}-revisit.webp`},
         right: {label: 'StyleRecall', note: baseline === 'off' ? 'History on' : '', src: sample.videos.ours, poster: `assets/images/${sample.key}-ours-revisit.webp`},
         onDetails: () => openEvidence(this.sample, this.baseline),
+        onWarmDetails: () => evidenceUrls(this.sample, this.baseline).forEach(warmImage),
         reference: this.hero ? {image: `assets/images/${sample.key}-ours-earlier.webp`} : null
       });
     }
@@ -74,7 +88,7 @@
   $('#baseline-select').addEventListener('change', async event => {
     const time = comparison.time, wasPlaying = comparison.playing, used = !!comparison.loading;
     selectedBaseline = event.target.value; comparison.setCase(selectedCase, selectedBaseline, time);
-    $('#baseline-note').textContent = selectedBaseline === 'off' ? 'History ablation: the same trained checkpoint is used with historical references disabled or enabled. Each mode follows its own generation chain.' : 'Baseline comparison: TeleStyle (original) is the original backbone without our adaptation.';
+    $('#baseline-note').textContent = selectedBaseline === 'off' ? 'Same-checkpoint memory ablation: StyleRecall with historical retrieval disabled vs. enabled.' : 'Comparing against original TeleStyle. Switch to History off for the same-checkpoint memory ablation.';
     if (used) {
       const pending = comparison.seek(time), action = comparison.action, version = comparison.version;
       const ok = await pending;
@@ -84,6 +98,7 @@
 
   const comparisonTabs = $$('[data-comparison-tab]');
   function selectComparisonStudy(study) {
+    if (!comparisonTabs.length) return;
     pauseOthers();
     $('#revisit-study').hidden = study !== 'revisits';
     $('#smallcity-comparisons').hidden = study !== 'systems';
@@ -104,8 +119,12 @@
   });
   function applyStudyHash() {
     if (location.hash === '#smallcity-comparisons') {
-      selectComparisonStudy('systems');
-      $('#revisits').scrollIntoView({behavior:'instant'});
+      if (comparisonTabs.length) {
+        selectComparisonStudy('systems');
+        $('#revisits').scrollIntoView({behavior:'instant'});
+      } else {
+        $('#smallcity-comparisons')?.scrollIntoView({behavior:'instant'});
+      }
     }
   }
   window.addEventListener('hashchange', applyStudyHash);
@@ -137,13 +156,21 @@
     'gs-shop':'Neighborhood shop', 'gs-art':'Art gallery', 'gs-plants':'Plant-filled interior',
     'gs-retail':'Retail interior', 'gs-grocery':'Grocery store', 'gs-room':'Living room'
   };
+  const displaySubtitles = {
+    'smallcity-anime':'Urban street · Unreal Engine', 'smallcity-watercolor':'Urban street · Unreal Engine',
+    'airport-watercolor':'Terminal concourse · Unreal Engine', 'downtown-character':'Moving character · Unreal Engine',
+    'dynamic':'Returning character · Unreal Engine', 'airport':'Terminal concourse · Unreal Engine',
+    'exact':'Street revisit · Unreal Engine', 'aligned':'Changed viewpoint · Unreal Engine',
+    'gs-shop':'Reconstructed interior · 3DGS', 'gs-art':'Reconstructed gallery · 3DGS',
+    'gs-plants':'Reconstructed interior · 3DGS', 'gs-retail':'Reconstructed store · 3DGS',
+    'gs-grocery':'Reconstructed aisle · 3DGS', 'gs-room':'Reconstructed room · 3DGS'
+  };
   const displayTitle = sample => displayTitles[sample.key] || sample.title;
   function renderGallery(root, group, keys) {
     root.innerHTML = indices(keys).map(i => {
       const sample = media[i];
-      const medium = sample.scene === '3DGS' ? 'Reconstructed scene' : 'Rendered scene';
-      const detail = sample.evidence ? 'Revisit frames' : 'Source video';
-      return `<article class="gallery-card"><button type="button" class="gallery-open" data-gallery="${i}" data-group="${group}" aria-label="Open ${displayTitle(sample)}, ${sample.style}"><video muted loop playsinline preload="none" poster="${sample.poster}" data-preview="${sample.videos.ours}" aria-hidden="true"></video><span class="gallery-style">${sample.style}</span><span class="gallery-play" aria-hidden="true">▶</span></button><div class="gallery-caption"><div><h3>${displayTitle(sample)}</h3><p>${medium} · ${detail}</p></div><span class="gallery-time">${sample.duration.toFixed(0)} s</span></div></article>`;
+      const subtitle = displaySubtitles[sample.key] || (sample.scene === '3DGS' ? 'Reconstructed scene · 3DGS' : 'Rendered scene');
+      return `<article class="gallery-card"><button type="button" class="gallery-open" data-gallery="${i}" data-group="${group}" aria-label="Open ${displayTitle(sample)}, ${sample.style}"><video muted loop playsinline preload="none" poster="${sample.poster}" data-preview="${sample.videos.ours}" aria-hidden="true"></video><span class="gallery-style">${sample.style}</span><span class="gallery-play" aria-hidden="true">▶</span></button><div class="gallery-caption"><div><h3>${displayTitle(sample)}</h3><p>${subtitle}</p></div><span class="gallery-time">${sample.duration.toFixed(0)} s</span></div></article>`;
     }).join('');
   }
   renderGallery($('#gallery-grid'), 'ue', selectedKeys);
@@ -179,7 +206,7 @@
     $('#gallery-dialog-title').textContent = displayTitle(sample);
     $('#gallery-kind').textContent = `${sample.scene} · ${sample.style}`;
     $('#gallery-position').textContent = `${galleryGroups[galleryGroup].indexOf(galleryIndex) + 1} / ${galleryGroups[galleryGroup].length}`;
-    $('#gallery-caption').textContent = `${mode === 'ours' ? 'StyleRecall (S+I)' : 'Source rendered video'} · ${frameName(sample.start)}–${frameName(sample.end)} · 30 fps${mode === 'ours' && sample.frame0Note ? ' · ' + sample.frame0Note : ''}`;
+    $('#gallery-caption').textContent = `${mode === 'ours' ? 'StyleRecall' : 'Source video'} · ${sample.duration.toFixed(0)} s · 30 fps`;
     $('#gallery-content-modes').hidden = !sample.videos.source;
     $('#gallery-frames').hidden = !sample.evidence;
     $('#gallery-style-modes').hidden = !sample.featured;
@@ -220,9 +247,9 @@
     $('#evidence-title').textContent = caseNames[sample.key] || sample.title;
     $('#evidence-caption').textContent = `${sample.gap.toFixed(1)} seconds apart. ${sample.focus || 'Original source and generated frames from a static reconstructed scene.'}`;
     $('#evidence-detail').hidden = !!sample.evidence;
-    const rows = sample.evidence ? [['source','Source rendering'], ['ours','StyleRecall (S+I)']] : [[baseline, methodName(baseline)], ['ours','StyleRecall (S+I)']];
-    $('#evidence-grid').innerHTML = rows.map(([key, label]) => `<div class="evidence-row"><h3>${label}</h3>${['earlier','revisit'].map((time, i) => `<figure><figcaption>${i ? 'Revisit' : 'Earlier'} · ${frameName(sample[time])}</figcaption><div class="evidence-image"><img style="--crop:${sample.position?.[i] || '50% 50%'}" src="${sample.evidence ? sample.evidence[key][time] : `assets/images/${sample.key}-${key}-${time}.webp`}" alt="${label}, ${time} at ${frameName(sample[time])}"></div></figure>`).join('')}</div>`).join('');
-    $('#evidence-dialog > .section-note').textContent = sample.evidence ? 'Full frames from the recorded sequence. Source renderings show the camera views; the StyleRecall row shows their generated appearances.' : 'Each row compares a method with its own earlier appearance. Detail crops use the same image coordinates for both methods at each time.';
+    const rows = sample.evidence ? [['source','Source rendering'], ['ours','StyleRecall']] : [[baseline, methodName(baseline)], ['ours','StyleRecall']];
+    $('#evidence-grid').innerHTML = rows.map(([key, label]) => `<div class="evidence-row"><h3>${label}</h3>${['earlier','revisit'].map((time, i) => `<figure><figcaption>${i ? 'Revisit' : 'Earlier'} · ${frameName(sample[time])}</figcaption><div class="evidence-image"><img style="--crop:${sample.position?.[i] || '50% 50%'}" src="${sample.evidence ? sample.evidence[key][time] : `assets/images/${sample.key}-${key}-${time}.webp`}" alt="${label}, ${time} at ${frameName(sample[time])}" width="960" height="544" decoding="async" fetchpriority="high"></div></figure>`).join('')}</div>`).join('');
+    $('#evidence-dialog > .section-note').textContent = sample.evidence ? 'Source renderings show the camera views; the StyleRecall row shows their generated appearances.' : 'Each row compares a method with its own earlier appearance. Detail crops use matching image coordinates.';
     evidenceDialog.showModal();
   }
   $('#open-evidence')?.addEventListener('click', () => openEvidence(selectedCase, selectedBaseline));
@@ -276,11 +303,15 @@
       if (next !== undefined) { event.preventDefault(); overviewTabs[next].focus(); selectOverview(overviewTabs[next].dataset.overview); }
     });
   });
-  $$('[data-show-full]').forEach(link => link.addEventListener('click', () => selectOverview('full', true)));
+  $$('[data-show-full]').forEach(link => link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    selectOverview('full', true);
+  }));
   $$('[data-seek]').forEach(button => button.addEventListener('click', () => playFullPresentation(Number(button.dataset.seek))));
   function applyPresentationHash() {
-    if (location.hash === '#full-demo') selectOverview('full');
-    if (location.hash === '#quick-demo') selectOverview('quick');
+    // A click can already have started playback before the fragment changes.
+    if (location.hash === '#full-demo' && overviewMode !== 'full') selectOverview('full');
+    if (location.hash === '#quick-demo' && overviewMode !== 'quick') selectOverview('quick');
   }
   window.addEventListener('hashchange', applyPresentationHash);
   applyPresentationHash();
@@ -293,19 +324,26 @@
     catch { const range = document.createRange(); range.selectNodeContents($('#bibtex')); const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range); $('#copy-status').textContent = 'Citation selected. Press Ctrl+C or Command+C to copy.'; }
   });
   const navLinks = $$('.nav-links a[href^="#"]');
+  const navTrack = $('.nav-links');
   function highlightNavigation(targetId) {
     if (targetId === 'smallcity-comparisons') targetId = 'revisits';
+    const behavior = reducedMotion.matches ? 'instant' : 'smooth';
+    if ((!targetId || targetId === 'overview') && navTrack && navTrack.scrollWidth > navTrack.clientWidth) {
+      navTrack.scrollTo({left: 0, behavior});
+    }
     navLinks.forEach(link => {
       const active = link.getAttribute('href') === `#${targetId}`;
       link.classList.toggle('active', active);
       if (active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current');
-      if (active && link.parentElement.scrollWidth > link.parentElement.clientWidth) {
+      if (active && targetId !== 'overview' && link.parentElement.scrollWidth > link.parentElement.clientWidth) {
         const track = link.parentElement, box = track.getBoundingClientRect(), item = link.getBoundingClientRect();
-        const shift = item.left < box.left + 8 ? item.left - box.left - 12 : item.right > box.right - 8 ? item.right - box.right + 12 : 0;
-        if (shift) track.scrollBy({left:shift, behavior:reducedMotion.matches ? 'instant' : 'smooth'});
+        const shift = item.left < box.left + 8 ? item.left - box.left - 12 : item.right > box.right - 28 ? item.right - box.right + 28 : 0;
+        if (shift) track.scrollBy({left:shift, behavior});
       }
     });
   }
+  const warmIdle = window.requestIdleCallback || (fn => setTimeout(fn, 500));
+  warmIdle(() => evidenceUrls(media.find(s => s.key === 'exact'), 'off').forEach(warmImage));
   const navObserver = new IntersectionObserver(entries => {
     const visible = entries.filter(entry => entry.isIntersecting).sort((a,b) => a.boundingClientRect.top - b.boundingClientRect.top);
     if (visible[0]) highlightNavigation(visible[0].target.id);

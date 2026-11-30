@@ -18,6 +18,9 @@
   <meta name="citation_date" content="2026">
   <meta name="citation_pdf_url" content="https://flzcn.github.io/StyleRecall-site/assets/paper/StyleRecall.pdf">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="enhancements.css">
   <link rel="stylesheet" href="comparison-viewer.css">
@@ -43,7 +46,11 @@
       </div>
       <div class="affiliations"><span><sup>1</sup><abbr title="University of Science and Technology of China">USTC</abbr></span><span><sup>2</sup>Tencent</span><span><sup>3</sup>Universität Stuttgart</span><span><sup>4</sup>Max Planck Institute for Intelligent Systems</span><span><sup>5</sup>Zhejiang University</span></div>
       <p class="author-notes">* Equal contribution <span>·</span> † Corresponding authors</p>
-      <div class="paper-actions"><a class="button solid" href="assets/paper/StyleRecall.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h7l4 4v12H5zM12 2v5h4M8 11h5M8 14h5"/></svg>Paper</a></div>
+      <div class="paper-actions">
+        <a class="button solid" href="assets/paper/StyleRecall.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h7l4 4v12H5zM12 2v5h4M8 11h5M8 14h5"/></svg>Paper</a>
+        <a class="button" href="#full-demo" data-show-full><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5.5 15 10l-8 4.5z"/></svg>Video <span class="action-meta">4 min</span></a>
+        <a class="button" href="#citation"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7 3.5 10 7 13M13 7l3.5 3L13 13M11 4.5 9 15.5"/></svg>BibTeX</a>
+      </div>
     </section>
 
     <section id="overview" class="hero-demo wide overview-section" aria-labelledby="hero-heading">
@@ -55,78 +62,106 @@
         </div>
       </div>
       <div id="quick-demo" role="tabpanel" aria-labelledby="overview-quick-tab">
-        <p class="overview-context">Same checkpoint · History off / on</p>
+        <p class="overview-context">Drag the divider to compare without and with StyleRecall memory.</p>
         <div id="hero-player" class="pair-player hero-player" data-player="hero"><div class="fallback-media"><img src="assets/images/exact-ours-revisit.webp" alt="A watercolor street retains its trees, paving and surface textures when the same view returns."><p>Enable JavaScript to drag between history off and StyleRecall.</p></div></div>
         <p class="hero-description">StyleRecall retrieves earlier generated appearances when surfaces and moving objects return, beyond the generator’s active temporal context.</p>
       </div>
       <div id="full-demo" role="tabpanel" aria-labelledby="overview-full-tab" hidden>
-        <p class="overview-context">Narrated walkthrough · Method, comparisons, history ablation and applications</p>
-        <div class="full-presentation-shell"><div class="film-layout"><video id="full-video" controls playsinline preload="none" poster="assets/images/full-poster.jpg" aria-label="Full narrated StyleRecall demonstration"><source src="assets/videos/full-demo.mp4" type="video/mp4"></video><div class="chapters" aria-label="Video chapters"><button data-seek="0"><span>00:00</span>Problem & method</button><button data-seek="59"><span>00:59</span>Same-view revisit</button><button data-seek="89"><span>01:29</span>Changed-view revisit</button><button data-seek="114"><span>01:54</span>Returning character</button><button data-seek="166.333333"><span>02:46</span>History off / on</button><button data-seek="176.333333"><span>02:56</span>Second backbone</button><button data-seek="193"><span>03:13</span>3DGS applications</button></div></div>
+        <p class="overview-context">Narrated walkthrough · Method, revisit comparisons, ablations and 3DGS applications</p>
+        <div class="full-presentation-shell"><div class="film-layout"><video id="full-video" controls playsinline preload="none" poster="assets/images/full-poster.jpg" aria-label="Full narrated StyleRecall demonstration"><source src="assets/videos/full-demo.mp4" type="video/mp4"></video><div class="chapters" aria-label="Video chapters"><button data-seek="0"><span>00:00</span>Problem &amp; method</button><button data-seek="59"><span>00:59</span>Same-view revisit</button><button data-seek="89"><span>01:29</span>Changed-view revisit</button><button data-seek="114"><span>01:54</span>Returning character</button><button data-seek="166.333333"><span>02:46</span>History off / on</button><button data-seek="176.333333"><span>02:56</span>Second backbone</button><button data-seek="193"><span>03:13</span>3DGS applications</button></div></div>
           <p id="presentation-status" class="presentation-status" role="status"></p>
         </div>
-        <details class="editorial-details presentation-note"><summary>Protocol & notes</summary><p>History off / on uses the same trained checkpoint. The VACE comparison includes both adaptation and historical retrieval.</p></details>
       </div>
     </section>
 
     <section id="gallery" class="wide section gallery-section" aria-labelledby="gallery-title">
-      <div class="section-heading"><div><p class="kicker">Selected results</p><h2 id="gallery-title">Worlds in style.</h2></div><p>City streets, moving characters and reconstructed interiors. Different scenes, with appearances carried across time.</p></div>
+      <div class="section-heading"><div><p class="kicker">Selected results</p><h2 id="gallery-title">Worlds in <em>style.</em></h2></div><p>City streets, moving characters and reconstructed interiors. Different scenes, with appearances carried across time.</p></div>
       <div id="gallery-grid" class="gallery-grid ue-grid"></div>
       <details class="editorial-details gallery-more"><summary>More examples <span>4 clips</span></summary><div id="gallery-more-grid" class="gallery-grid ue-grid"></div></details>
     </section>
 
-    <section id="abstract" class="wide section abstract-section" aria-labelledby="abstract-title">
-      <div class="abstract-inner"><div><p class="kicker">The research</p><h2 id="abstract-title">Abstract</h2></div><div class="abstract-copy"><p>Video stylization often assigns inconsistent colors and textures to content reappearing beyond the generator’s temporal context. Maintaining its appearance requires recovering details scattered across historical views while excluding unrelated content. We present <strong>StyleRecall</strong> for long-term appearance consistency in rendered video stylization. StyleRecall locates recurring content using source observations and retrieves its stylized appearance from earlier outputs. Scene-guided retrieval combines geometric correspondence for static surfaces with material-appearance matching for dynamic objects, complemented by image-guided retrieval from source RGB frames. Each branch selects complementary historical views and retains locally relevant patches. <strong>Recall Fusion Attention (RFA)</strong> integrates these appearance references across views to guide generation. Generated outputs become history, extending appearance reuse beyond the active temporal context. Experiments on static revisits and dynamic-object reappearances demonstrate improved consistency on seen and unseen styles. On unseen styles, StyleRecall improves Exact and Aligned Revisit PSNR over adapted TeleStyle by 13.3 and 5.0 dB, respectively. Compact patch references reduce DiT computation compared with complete historical frames.</p></div>
-      </div>
+    <section id="abstract" class="section abstract-section" aria-labelledby="abstract-title">
+      <div class="wide"><div class="abstract-inner">
+        <div class="abstract-lead">
+          <p class="kicker">The research</p>
+          <h2 id="abstract-title">Abstract</h2>
+          <dl class="abstract-stats" aria-label="Headline unseen-style revisit results">
+            <div><dt>+13.3 dB</dt><dd>Exact Revisit PSNR</dd></div>
+            <div><dt>+5.0 dB</dt><dd>Aligned Revisit PSNR</dd></div>
+          </dl>
+          <p class="abstract-stats-note">Unseen styles vs. adapted TeleStyle · Compact patches reduce DiT cost</p>
+        </div>
+        <div class="abstract-copy"><p>Video stylization often assigns inconsistent colors and textures to content reappearing beyond the generator’s temporal context. Maintaining its appearance requires recovering details scattered across historical views while excluding unrelated content. We present <strong>StyleRecall</strong> for long-term appearance consistency in rendered video stylization. StyleRecall locates recurring content using source observations and retrieves its stylized appearance from earlier outputs. Scene-guided retrieval combines geometric correspondence for static surfaces with material-appearance matching for dynamic objects, complemented by image-guided retrieval from source RGB frames. Each branch selects complementary historical views and retains locally relevant patches. <strong>Recall Fusion Attention (RFA)</strong> integrates these appearance references across views to guide generation. Generated outputs become history, extending appearance reuse beyond the active temporal context. Experiments on static revisits and dynamic-object reappearances demonstrate improved consistency on seen and unseen styles. On unseen styles, StyleRecall improves Exact and Aligned Revisit PSNR over adapted TeleStyle by 13.3 and 5.0 dB, respectively. Compact patch references reduce DiT computation compared with complete historical frames.</p></div>
+      </div></div>
     </section>
 
     <section id="method" class="wide section" aria-labelledby="method-title">
-      <div class="section-heading"><div><p class="kicker">Method</p><h2 id="method-title">Find. Recall. Restyle.</h2></div><p>Source observations locate recurring content. Selected patches recover its earlier appearance and guide the next output.</p></div>
-      <div class="recall-flow" aria-label="A recorded retrieval from the Airport sequence">
-        <article class="recall-step"><div class="recall-step-title"><span>01</span><h3>Locate recurring content</h3></div><p>Geometry and material appearance, complemented by source-image features, identify relevant history.</p><figure><img id="retrieval-query" alt="Current source rendering at frame 260." width="960" height="544" loading="lazy"><figcaption>Current source <span>Frame 260</span></figcaption></figure></article>
-        <article class="recall-step"><div class="recall-step-title"><span>02</span><h3>Recall earlier appearances</h3></div><p>Complementary views supply compact, locally relevant patches from generated history.</p><div class="segmented" role="group" aria-label="Retrieval branch"><button type="button" data-retrieval="S" aria-pressed="true">Scene-guided</button><button type="button" data-retrieval="I" aria-pressed="false">Image-guided</button></div><div id="retrieval-history" class="history-strip"></div></article>
-        <article class="recall-step"><div class="recall-step-title"><span>03</span><h3>Guide the next output</h3></div><p>Recall Fusion Attention integrates the references. New outputs become history for future frames.</p><figure><img id="retrieval-output" alt="Actual StyleRecall output at frame 260." width="960" height="544" loading="lazy"><figcaption>StyleRecall output <span>Frame 260</span></figcaption></figure></article>
+      <div class="section-heading"><div><p class="kicker">Method</p><h2 id="method-title">Find. <em>Recall.</em> Restyle.</h2></div><p>Source observations locate recurring content. Selected patches recover its earlier appearance and guide the next output.</p></div>
+      <div class="method-bar">
+        <p class="method-bar-label">Airport sequence · <span>Query frame 260</span></p>
+        <div class="method-bar-control">
+          <span>Retrieval branch</span>
+          <div class="segmented" role="group" aria-label="Retrieval branch"><button type="button" data-retrieval="S" aria-pressed="true">Scene-guided</button><button type="button" data-retrieval="I" aria-pressed="false">Image-guided</button></div>
+        </div>
       </div>
-      <div class="method-notes">
-        <details class="editorial-details"><summary>Retrieval notes</summary><p id="retrieval-description">Geometry and material appearance identify complementary historical views.</p><p>This recorded Airport example selects references for frames 257–260 from history frames 0–239. Highlighted patches are the actual selected references; faded regions provide context and are not retained.</p></details>
-        <details class="editorial-details architecture-details"><summary>Full architecture</summary><figure class="method-figure"><button type="button" class="figure-button" id="open-method" aria-label="Enlarge the StyleRecall method figure"><img src="assets/images/method.webp" alt="StyleRecall's scene-guided and image-guided retrieval, compact historical references and Recall Fusion Attention." width="2200" height="812" loading="lazy"></button><figcaption>Original framework figure from the paper.</figcaption></figure></details>
+      <div class="recall-flow" aria-label="Retrieval example from the Airport sequence">
+        <article class="recall-step"><div class="recall-step-title"><span>01</span><h3>Locate recurring content</h3></div><p>Geometry and material appearance, complemented by source-image features, identify relevant history.</p><figure><img id="retrieval-query" alt="Current source rendering at frame 260." width="960" height="544" loading="lazy"><figcaption>Current source <span>Frame 260</span></figcaption></figure></article>
+        <article class="recall-step recall-step-history"><div class="recall-step-title"><span>02</span><h3>Recall earlier appearances</h3></div><p>Complementary views supply compact, locally relevant patches from generated history.</p><figure class="history-figure"><div id="retrieval-history" class="history-strip"></div><figcaption>Retrieved patches <span id="retrieval-branch-meta">Scene-guided · 4 views</span></figcaption></figure></article>
+        <article class="recall-step"><div class="recall-step-title"><span>03</span><h3>Guide the next output</h3></div><p>Recall Fusion Attention integrates the references. New outputs become history for future frames.</p><figure><img id="retrieval-output" alt="StyleRecall output at frame 260." width="960" height="544" loading="lazy"><figcaption>StyleRecall output <span>Frame 260</span></figcaption></figure></article>
+      </div>
+      <p id="retrieval-description" class="method-caption">Highlighted patches show the historical references selected by scene geometry and material appearance for frame 260.</p>
+      <div class="architecture-block">
+        <div class="architecture-head">
+          <div><p class="kicker">Architecture</p><h3>Full framework overview</h3></div>
+          <span class="architecture-hint">Click diagram to enlarge ↗</span>
+        </div>
+        <figure class="method-figure"><button type="button" class="figure-button" id="open-method" aria-label="Enlarge the StyleRecall method figure"><img src="assets/images/method.webp" alt="StyleRecall's scene-guided and image-guided retrieval, compact historical references and Recall Fusion Attention." width="2200" height="812" loading="lazy"></button><figcaption>Dual-branch complementary retrieval, compact patch gathering, and Recall Fusion Attention (RFA).</figcaption></figure>
       </div>
     </section>
 
     <section id="revisits" class="revisit-section section" aria-labelledby="revisits-title"><div class="wide">
-      <div class="section-heading"><div><p class="kicker">Comparisons</p><h2 id="revisits-title">Style across time.</h2></div><p>When a view or character returns, does its appearance return too? Compare each method with its own earlier output.</p></div>
-      <div class="comparison-tabs" role="tablist" aria-label="Comparison study"><button id="comparison-revisits-tab" type="button" role="tab" aria-selected="true" aria-controls="revisit-study" data-comparison-tab="revisits">Revisits</button><button id="comparison-systems-tab" type="button" role="tab" aria-selected="false" aria-controls="smallcity-comparisons" tabindex="-1" data-comparison-tab="systems">Across methods</button></div>
-      <div id="revisit-study" role="tabpanel" aria-labelledby="comparison-revisits-tab">
+      <div class="section-heading"><div><p class="kicker">Comparisons</p><h2 id="revisits-title"><em>Style</em> across time.</h2></div><p>When a view or character returns, does its appearance return too? Compare each method with its own earlier output, and compare complete systems across a 32-second sequence.</p></div>
+      <div id="revisit-study" class="comparison-block">
+        <div class="comparison-subhead"><span>01</span><p>Revisit consistency &amp; history ablation</p></div>
         <div id="case-tabs" class="case-tabs" role="tablist" aria-label="Revisit case"></div>
-        <div class="compare-toolbar"><div><h3 id="compare-title">Same-view revisit</h3><p id="compare-focus">Compare the lamp base, paving and watercolor texture.</p></div><label for="baseline-select">Compare with<select id="baseline-select" aria-label="Compare with"><optgroup label="Baseline comparison"><option value="original">TeleStyle (original)</option></optgroup><optgroup label="History ablation"><option value="off">History off</option></optgroup></select></label></div>
-        <div id="comparison-panel" role="tabpanel" aria-labelledby="case-exact"><div id="comparison-player" class="pair-player" data-player="comparison"></div></div>
-        <details class="editorial-details"><summary>Protocol & notes</summary><p id="baseline-note">TeleStyle (original) is the original backbone without our adaptation.</p><p>Each frame pair compares a method with its own earlier appearance. Changed viewpoints are not presented as geometrically aligned frames.</p></details>
+        <div class="compare-toolbar"><div><h3 id="compare-title">Returning character</h3><p id="compare-focus">Compare the shirt color and crossed shoulder straps.</p></div><label for="baseline-select">Compare with<select id="baseline-select" aria-label="Compare with"><optgroup label="Baseline comparison"><option value="original">TeleStyle (original)</option></optgroup><optgroup label="History ablation"><option value="off">History off</option></optgroup></select></label></div>
+        <div id="comparison-panel" role="tabpanel" aria-labelledby="case-dynamic"><div id="comparison-player" class="pair-player" data-player="comparison"></div></div>
+        <p id="baseline-note" class="comparison-footnote">Comparing against original TeleStyle. Switch to History off for the same-checkpoint memory ablation.</p>
       </div>
-      <div id="smallcity-comparisons" role="tabpanel" aria-labelledby="comparison-systems-tab" hidden>
-        <div class="system-toolbar"><div><h3>One sequence, four systems.</h3><p class="section-note">Small City · 32 seconds · Complete system comparison</p></div><div class="system-selectors"><div class="segmented" role="group" aria-label="Small City comparison style"><button type="button" data-system-style="watercolor" aria-pressed="true">Watercolor</button><button type="button" data-system-style="anime" aria-pressed="false">Anime</button></div><label for="system-baseline">Compare with<select id="system-baseline"><option value="original">TeleStyle (original)</option><option value="vace">VACE-14B</option><option value="joyai">JoyAI-0811</option></select></label></div></div>
+      <div id="smallcity-comparisons" class="comparison-block comparison-block-systems">
+        <div class="comparison-subhead"><span>02</span><p>Across methods · Complete system comparison</p></div>
+        <div class="system-toolbar"><div><h3>One sequence, four systems.</h3><p class="section-note">Small City · 32 seconds · StyleRecall vs. TeleStyle, VACE-14B and JoyAI-0811</p></div><div class="system-selectors"><div class="segmented" role="group" aria-label="Small City comparison style"><button type="button" data-system-style="watercolor" aria-pressed="true">Watercolor</button><button type="button" data-system-style="anime" aria-pressed="false">Anime</button></div><label for="system-baseline">Compare with<select id="system-baseline"><option value="original">TeleStyle (original)</option><option value="vace">VACE-14B</option><option value="joyai">JoyAI-0811</option></select></label></div></div>
         <div id="system-player" class="system-player"><div class="fallback-media"><img src="assets/images/smallcity-watercolor-ours.jpg" alt="StyleRecall watercolor output in Small City."><p>Enable JavaScript for synchronized method comparisons.</p></div></div>
-        <details class="editorial-details comparison-protocol"><summary>Protocol & notes</summary><p>All methods use the same 961 source frames, target style reference and 30 fps timeline. StyleRecall uses its S+I checkpoint at step 4000. TeleStyle is the original model, not the trained History off setting.</p><p>VACE-14B uses a windowed long-video wrapper; JoyAI-0811 uses native streaming. Model sizes, context lengths and sampling budgets differ. This is a comparison of complete systems; the same-checkpoint history ablation is available in the Revisits tab.</p><p>The delivered first frame for StyleRecall and TeleStyle is the supplied style reference. VACE and JoyAI retain their generated first frames. The full 32-second sequence is available in every style and method shown here.</p></details>
+        <p class="comparison-footnote">All four systems run on the same 32-second sequence (961 frames, 30 fps). See the paper for complete experimental settings and quantitative results.</p>
       </div>
     </div></section>
 
     <section id="applications" class="wide section applications-section" aria-labelledby="applications-title">
-      <div class="section-heading"><div><p class="kicker">3DGS applications</p><h2 id="applications-title">Reconstructed. Restyled.</h2></div><p>The UE-trained model also reuses appearance in static reconstructed 3D Gaussian Splatting scenes without additional adaptation. Camera parameters and rendered depth support scene-guided retrieval.</p></div>
+      <div class="section-heading"><div><p class="kicker">3DGS applications</p><h2 id="applications-title">Reconstructed. <em>Restyled.</em></h2></div><p>Trained solely on Unreal Engine renders, StyleRecall transfers directly to reconstructed 3D Gaussian Splatting scenes without fine-tuning, using camera poses and rendered depth for scene-guided retrieval.</p></div>
       <div id="applications-grid" class="gallery-grid gs-grid"></div>
       <details class="editorial-details gallery-more"><summary>More reconstructed scenes <span>3 clips</span></summary><div id="applications-more-grid" class="gallery-grid gs-grid"></div></details>
-      <details class="editorial-details style-study" aria-labelledby="style-study-title"><summary id="style-study-title">Explore styles at the same viewpoint</summary><div class="style-study-content"><div class="study-toolbar"><label for="study-scene">Scene<select id="study-scene"><option value="art">Art gallery</option><option value="plants">Plant-filled interior</option></select></label><div class="segmented" role="group" aria-label="Style study time"><button type="button" data-study-time="earlier" aria-pressed="true">Earlier view</button><button type="button" data-study-time="revisit" aria-pressed="false">Revisit</button></div></div><div id="style-study-grid" class="style-study-grid"></div><p id="style-study-caption" class="section-note"></p></div></details>
-    </section>
-
-    <section id="notes" class="wide research-notes" aria-label="Research scope">
-      <details class="editorial-details scope-details"><summary>Scope & limitations</summary><div><p>Results concern rendered video, including static reconstructed 3DGS environments.</p><p>Similar material appearances can make matches ambiguous. Errors in generated history can also propagate to later outputs.</p><p>Long-term consistency does not imply an improvement in every image-quality measure. See the paper for aggregate evaluation.</p></div></details>
+      <div class="style-study" aria-labelledby="style-study-title">
+        <div class="style-study-head">
+          <div><p class="kicker">Multi-style consistency</p><h3 id="style-study-title">Explore styles at the same viewpoint</h3></div>
+          <div class="study-toolbar"><label for="study-scene">Scene<select id="study-scene"><option value="art">Art gallery</option><option value="plants">Plant-filled interior</option></select></label><div class="segmented" role="group" aria-label="Style study time"><button type="button" data-study-time="earlier" aria-pressed="true">Earlier view</button><button type="button" data-study-time="revisit" aria-pressed="false">Revisit</button></div></div>
+        </div>
+        <div id="style-study-grid" class="style-study-grid"></div>
+        <p id="style-study-caption" class="section-note"></p>
+      </div>
     </section>
 
     <section id="citation" class="wide section citation-section" aria-labelledby="citation-title">
-      <div class="citation-heading"><h2 id="citation-title">BibTeX</h2><button class="button" id="copy-citation" type="button">Copy BibTeX</button></div>
-      <pre><code id="bibtex">@misc{fei2026stylerecall,
+      <div class="citation-heading"><h2 id="citation-title">BibTeX</h2></div>
+      <div class="citation-box">
+        <button class="button citation-copy" id="copy-citation" type="button">Copy BibTeX</button>
+        <pre><code id="bibtex">@misc{fei2026stylerecall,
   title  = {StyleRecall: Long-Term Appearance Consistency for Rendered Video Stylization},
   author = {Liangzhen Fei and Zhizhen Wu and Ganggui Ding and Yazhen Yuan and Juyong Zhang},
   year   = {2026},
   note   = {Preprint}
-}</code></pre><p id="copy-status" role="status" class="section-note"></p>
+}</code></pre>
+      </div>
+      <p id="copy-status" role="status" class="section-note"></p>
     </section>
   </main>
   <footer class="wide footer"><a class="nav-brand" href="#main"><img src="favicon.svg" alt="" width="24" height="24">StyleRecall</a><span>Preprint · 2026</span><a href="#main">Back to top</a></footer>
