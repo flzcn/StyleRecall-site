@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>StyleRecall — Long-Term Appearance Consistency for Rendered Video Stylization</title>
+  <meta name="description" content="A memory for returning content. Explore StyleRecall's long-term appearance consistency for rendered video stylization through synchronized revisit comparisons.">
+  <meta name="theme-color" content="#123e37">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="StyleRecall — A memory for returning content">
+  <meta property="og:description" content="Long-Term Appearance Consistency for Rendered Video Stylization">
+  <meta property="og:image" content="https://flzcn.github.io/StyleRecall-site/assets/images/social-preview.jpg">
+  <meta property="og:url" content="https://flzcn.github.io/StyleRecall-site/">
+  <link rel="canonical" href="https://flzcn.github.io/StyleRecall-site/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="citation_title" content="StyleRecall: Long-Term Appearance Consistency for Rendered Video Stylization">
+  <meta name="citation_author" content="Liangzhen Fei"><meta name="citation_author" content="Zhizhen Wu"><meta name="citation_author" content="Ganggui Ding"><meta name="citation_author" content="Yazhen Yuan"><meta name="citation_author" content="Juyong Zhang">
+  <meta name="citation_date" content="2026">
+  <meta name="citation_pdf_url" content="https://flzcn.github.io/StyleRecall-site/assets/paper/StyleRecall.pdf">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="enhancements.css">
+  <link rel="stylesheet" href="comparison-viewer.css">
+  <script src="media-data.js" defer></script><script src="extras-data.js" defer></script><script src="comparison-viewer.js" defer></script><script src="script.js" defer></script><script src="enhancements.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-nav"><nav class="wide nav-inner" aria-label="Main navigation">
+    <a class="nav-brand" href="#main"><img src="favicon.svg" alt="" width="27" height="27">StyleRecall</a>
+    <div class="nav-links"><a href="#overview">Overview</a><a href="#abstract">Abstract</a><a href="#gallery">Gallery</a><a href="#method">Method</a><a href="#revisits">Comparisons</a><a href="#applications">3DGS</a></div><a class="nav-paper" href="assets/paper/StyleRecall.pdf" target="_blank" rel="noopener">Paper <span class="pdf-tag">PDF</span></a>
+  </nav></header>
+  <main id="main">
+    <section class="masthead wide" aria-labelledby="title">
+      <p class="kicker">Rendered video stylization · Preprint 2026</p>
+      <h1 id="title"><span class="wordmark"><span class="style-word">Style</span><span class="recall-word">Recall</span><span class="memory-mark" aria-hidden="true"><i></i><i></i><i></i></span></span><span class="paper-title">Long-Term Appearance Consistency<br>for Rendered Video Stylization</span></h1>
+      <div class="authors">
+        <span><a href="https://openreview.net/profile?id=~Liangzhen_Fei1" target="_blank" rel="noopener">Liangzhen Fei</a><sup>1,2,*</sup></span>
+        <span><a href="https://openreview.net/profile?id=~Zhizhen_Wu1" target="_blank" rel="noopener">Zhizhen Wu</a><sup>3,4,*</sup></span>
+        <span><a href="https://openreview.net/profile?id=~Ganggui_Ding1" target="_blank" rel="noopener">Ganggui Ding</a><sup>2,5</sup></span>
+        <span><a href="https://openreview.net/profile?id=~YazhenYuan1" target="_blank" rel="noopener">Yazhen Yuan</a><sup>2,†</sup></span>
+        <span><a href="https://openreview.net/profile?id=~Juyong_Zhang1" target="_blank" rel="noopener">Juyong Zhang</a><sup>1,†</sup></span>
+      </div>
+      <div class="affiliations"><span><sup>1</sup><abbr title="University of Science and Technology of China">USTC</abbr></span><span><sup>2</sup>Tencent</span><span><sup>3</sup>Universität Stuttgart</span><span><sup>4</sup>Max Planck Institute for Intelligent Systems</span><span><sup>5</sup>Zhejiang University</span></div>
+      <p class="author-notes">* Equal contribution <span>·</span> † Corresponding authors</p>
+      <div class="paper-actions"><a class="button solid" href="assets/paper/StyleRecall.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h7l4 4v12H5zM12 2v5h4M8 11h5M8 14h5"/></svg>Paper & appendix</a><a class="button" href="#overview" data-show-full><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6z"/></svg>Full presentation</a></div>
+    </section>
+
+    <section id="overview" class="hero-demo wide overview-section" aria-labelledby="hero-heading">
+      <div class="overview-heading">
+        <h2 id="hero-heading">Out of view. <em>Still in style.</em></h2>
+        <div class="overview-tabs" role="tablist" aria-label="Presentation format">
+          <button id="overview-quick-tab" type="button" role="tab" aria-selected="true" aria-controls="quick-demo" data-overview="quick">Interactive Demo <span>20 s</span></button>
+          <button id="overview-full-tab" type="button" role="tab" aria-selected="false" aria-controls="full-demo" tabindex="-1" data-overview="full">Full Presentation <span>4 min</span></button>
+        </div>
+      </div>
+      <div id="quick-demo" role="tabpanel" aria-labelledby="overview-quick-tab">
+        <p class="overview-context">Same trained checkpoint · History off / on · Start at the revisit, or play the full sequence</p>
+        <div id="hero-player" class="pair-player hero-player" data-player="hero"><div class="fallback-media"><img src="assets/images/exact-ours-revisit.webp" alt="A watercolor street retains its trees, paving and surface textures when the same view returns."><p>Enable JavaScript to drag between history off and StyleRecall.</p></div></div>
+        <p class="hero-description">StyleRecall retrieves earlier generated appearances when surfaces and moving objects return, beyond the generator’s active temporal context.</p>
+      </div>
+      <div id="full-demo" role="tabpanel" aria-labelledby="overview-full-tab" hidden>
+        <p class="overview-context">Narrated walkthrough · Method, comparisons, history ablation and applications</p>
+        <div class="full-presentation-shell"><div class="film-layout"><video id="full-video" controls playsinline preload="none" poster="assets/images/full-poster.jpg" aria-label="Full narrated StyleRecall demonstration"><source src="assets/videos/full-demo.mp4" type="video/mp4"></video><div class="chapters" aria-label="Video chapters"><button data-seek="0"><span>00:00</span>Problem & method</button><button data-seek="59"><span>00:59</span>Same-view revisit</button><button data-seek="89"><span>01:29</span>Changed-view revisit</button><button data-seek="114"><span>01:54</span>Returning character</button><button data-seek="166.333333"><span>02:46</span>History off / on</button><button data-seek="176.333333"><span>02:56</span>Second backbone</button><button data-seek="193"><span>03:13</span>3DGS applications</button></div></div>
+          <p id="presentation-status" class="presentation-status" role="status"></p>
+        </div>
+        <p class="section-note presentation-note">History off / on uses the same trained checkpoint. The VACE comparison includes both adaptation and historical retrieval.</p>
+      </div>
+    </section>
+
+    <section id="abstract" class="wide section abstract-section" aria-labelledby="abstract-title">
+      <div class="abstract-inner"><h2 id="abstract-title">Abstract</h2><p>Video stylization often assigns inconsistent colors and textures to content reappearing beyond the generator’s temporal context. Maintaining its appearance requires recovering details scattered across historical views while excluding unrelated content. We present <strong>StyleRecall</strong> for long-term appearance consistency in rendered video stylization. StyleRecall locates recurring content using source observations and retrieves its stylized appearance from earlier outputs. Scene-guided retrieval combines geometric correspondence for static surfaces with material-appearance matching for dynamic objects, complemented by image-guided retrieval from source RGB frames. Each branch selects complementary historical views and retains locally relevant patches. <strong>Recall Fusion Attention (RFA)</strong> integrates these appearance references across views to guide generation. Generated outputs become history, extending appearance reuse beyond the active temporal context. Experiments on static revisits and dynamic-object reappearances demonstrate improved consistency on seen and unseen styles. On unseen styles, StyleRecall improves Exact and Aligned Revisit PSNR over adapted TeleStyle by 13.3 and 5.0 dB, respectively. Compact patch references reduce DiT computation compared with complete historical frames.</p>
+        <a class="text-link" href="assets/paper/StyleRecall.pdf" target="_blank" rel="noopener">Read the paper and appendix · 21 pages</a>
+      </div>
+    </section>
+
+    <section id="gallery" class="wide section gallery-section" aria-labelledby="gallery-title">
+      <div class="section-heading"><div><p class="kicker">Rendered video stylization</p><h2 id="gallery-title">Gallery</h2></div><p>Explore continuous outputs in Anime, Watercolor and Flat vector styles. Open a clip to compare the source and stylized video at the same playback position.</p></div>
+      <article class="featured-result" aria-labelledby="smallcity-feature-title">
+        <button type="button" id="smallcity-open" class="gallery-open" aria-label="Open Small City, Anime"><video id="smallcity-preview" muted loop playsinline preload="none" poster="assets/images/smallcity-anime-ours.jpg" aria-hidden="true"></video><span class="gallery-play" aria-hidden="true">▶</span></button>
+        <div class="featured-copy"><p class="kicker">Small City · 32 s · 30 fps</p><h3 id="smallcity-feature-title">One city.<br> Two visual worlds.</h3><p>Follow a character through a city street, past cars, pedestrians and changing views. Switch between two styles on the same source sequence.</p><div class="segmented" role="group" aria-label="Small City gallery style"><button type="button" data-feature-style="anime" aria-pressed="true">Anime</button><button type="button" data-feature-style="watercolor" aria-pressed="false">Watercolor</button></div><a class="text-link" href="#smallcity-comparisons">Explore the method comparisons</a></div>
+      </article>
+      <div id="gallery-grid" class="gallery-grid ue-grid"></div>
+      <p class="section-note">Selected qualitative examples · Original playback speed · UE-rendered scenes</p>
+    </section>
+
+    <section id="method" class="wide section" aria-labelledby="method-title">
+      <div class="section-heading"><div><p class="kicker">Historical appearance retrieval</p><h2 id="method-title">Method</h2></div><p>Source observations locate recurring content. Compact references recover the corresponding appearance from earlier generated frames.</p></div>
+      <div class="method-steps">
+        <article><div class="method-step-heading"><span class="step-icon correspond" aria-hidden="true"></span><h3>Scene- and Image-Guided Retrieval</h3></div><p>Geometric correspondence locates static surfaces; material-appearance matching locates recurring dynamic content. Source RGB provides a complementary image-guided branch.</p></article>
+        <article><div class="method-step-heading"><span class="step-icon patches" aria-hidden="true"></span><h3>Compact Historical References</h3></div><p>Complementary historical views are selected, and locally relevant patches form compact appearance references.</p></article>
+        <article><div class="method-step-heading"><span class="step-icon recall" aria-hidden="true"></span><h3>Recall Fusion Attention</h3></div><p>Recall Fusion Attention integrates the references during generation. New outputs become history for future frames.</p></article>
+      </div>
+      <figure class="method-figure"><button type="button" class="figure-button" id="open-method" aria-label="Enlarge the StyleRecall method figure"><img src="assets/images/method.webp" alt="StyleRecall's scene-guided and image-guided retrieval, compact historical references and Recall Fusion Attention." width="2200" height="812" loading="lazy"></button><figcaption>The StyleRecall framework. Select the figure to inspect the full diagram.</figcaption></figure>
+      <div class="retrieval-example" aria-labelledby="retrieval-title"><div class="subsection-heading"><div><p class="kicker">Inside a recall</p><h3 id="retrieval-title">Which appearances come back?</h3></div><p>A recorded retrieval from the Airport sequence. Inspect the patches selected from earlier generated frames by each branch.</p></div>
+        <div class="query-output"><figure><img id="retrieval-query" alt="Current source rendering at frame 260." width="960" height="544" loading="lazy"><figcaption>Current source <span>F0260</span></figcaption></figure><figure><img id="retrieval-output" alt="Actual StyleRecall output at frame 260." width="960" height="544" loading="lazy"><figcaption>StyleRecall output <span>F0260</span></figcaption></figure></div>
+        <div class="retrieval-toolbar"><div class="segmented" role="group" aria-label="Retrieval branch"><button type="button" data-retrieval="S" aria-pressed="true">Scene-guided</button><button type="button" data-retrieval="I" aria-pressed="false">Image-guided</button></div><p id="retrieval-description">Geometry and material appearance identify complementary historical views.</p></div><div id="retrieval-history" class="history-strip"></div><p class="section-note">Highlighted patches are the actual references selected for F0257–F0260 from history F0000–F0239. Faded regions provide context; they are not retained reference patches.</p>
+      </div>
+    </section>
+
+    <section id="revisits" class="revisit-section section" aria-labelledby="revisits-title"><div class="wide">
+      <div class="section-heading"><div><p class="kicker">Qualitative comparisons</p><h2 id="revisits-title">Long-Term Appearance Consistency</h2></div><p>Drag across synchronized outputs at the same time, or switch to side-by-side playback. Inspect the earlier and revisited frame pairs to compare each method with its own past appearance.</p></div>
+      <div id="case-tabs" class="case-tabs" role="tablist" aria-label="Revisit case"></div>
+      <div class="compare-toolbar"><div><h3 id="compare-title">Same-View Revisit</h3><p id="compare-focus">Compare the lamp base, paving and watercolor texture.</p></div><label for="baseline-select">Compare with<select id="baseline-select" aria-label="Compare with"><optgroup label="Baseline Comparison"><option value="original">TeleStyle (original)</option></optgroup><optgroup label="History Ablation"><option value="off">StyleRecall w/o history</option></optgroup></select></label></div>
+      <div id="comparison-panel" role="tabpanel" aria-labelledby="case-exact"><div id="comparison-player" class="pair-player" data-player="comparison"></div></div>
+      <p id="baseline-note" class="section-note">Baseline comparison: TeleStyle (original) is the original backbone without our adaptation.</p>
+      <div class="evidence-link"><span>Inspect the earlier and revisited appearances side by side.</span><button class="button" id="open-evidence" type="button">Inspect frame pairs <span class="zoom-symbol" aria-hidden="true">＋</span></button></div>
+    </div></section>
+
+    <section id="smallcity-comparisons" class="wide section system-section" aria-labelledby="smallcity-title">
+      <div class="section-heading"><div><p class="kicker">Comparisons across methods</p><h2 id="smallcity-title">Continuous Stylization<br>in Small City</h2></div><p>One source sequence, two target styles and three comparison methods. Choose a baseline and drag across the same frame. Play the complete sequence to follow how appearances evolve.</p></div>
+      <div class="system-toolbar"><div class="segmented" role="group" aria-label="Small City comparison style"><button type="button" data-system-style="watercolor" aria-pressed="true">Watercolor</button><button type="button" data-system-style="anime" aria-pressed="false">Anime</button></div><label for="system-baseline">Compare with<select id="system-baseline"><option value="original">TeleStyle (original)</option><option value="vace">VACE-14B</option><option value="joyai">JoyAI-0811</option></select></label></div>
+      <div id="system-player" class="system-player"><div class="fallback-media"><img src="assets/images/smallcity-watercolor-ours.jpg" alt="StyleRecall watercolor output in Small City."><p>Enable JavaScript for synchronized method comparisons.</p></div></div>
+      <details class="comparison-protocol"><summary>Comparison setup</summary><p>All methods use the same 961 source frames, target style reference and 30 fps timeline. StyleRecall uses its S+I checkpoint at step 4000. TeleStyle is the original model, not the trained history-off variant.</p><p>VACE-14B uses a windowed long-video wrapper; JoyAI-0811 uses native streaming. Model sizes, context lengths and sampling budgets differ. This is a comparison of complete systems; the same-checkpoint history ablation appears above.</p><p>The delivered first frame for StyleRecall and TeleStyle is the supplied style reference. VACE and JoyAI retain their generated first frames. The full 32-second sequence is available in every style and method shown here.</p></details>
+    </section>
+
+    <section id="applications" class="wide section applications-section" aria-labelledby="applications-title">
+      <div class="section-heading"><div><p class="kicker">Reconstructed environments</p><h2 id="applications-title">3DGS Applications</h2></div><p>The UE-trained model also reuses appearance in static reconstructed 3D Gaussian Splatting scenes without additional adaptation. Camera parameters and rendered depth support scene-guided retrieval.</p></div>
+      <div id="applications-grid" class="gallery-grid gs-grid"></div>
+      <p class="section-note">Open a scene for continuous playback. Source videos are available for the room and shop; the four Comic scenes include original source and output frame pairs for revisit inspection.</p>
+      <div class="style-study" aria-labelledby="style-study-title"><div class="subsection-heading"><div><p class="kicker">Style exploration</p><h3 id="style-study-title">A shared view, distinct appearances.</h3></div><p>Inspect actual output frames at the same source viewpoint, then switch to the later revisit.</p></div><div class="study-toolbar"><label for="study-scene">Scene<select id="study-scene"><option value="art">Art gallery</option><option value="plants">Plant-filled interior</option></select></label><div class="segmented" role="group" aria-label="Style study time"><button type="button" data-study-time="earlier" aria-pressed="true">Earlier view</button><button type="button" data-study-time="revisit" aria-pressed="false">Revisit</button></div></div><div id="style-study-grid" class="style-study-grid"></div><p id="style-study-caption" class="section-note"></p></div>
+      <details class="scope-details"><summary>Scope & limitations</summary><div><p>Results concern rendered video, including static reconstructed 3DGS environments.</p><p>Similar material appearances can make matches ambiguous. Errors in generated history can also propagate to later outputs.</p><p>Long-term consistency does not imply an improvement in every image-quality measure. See the paper for aggregate evaluation.</p></div></details>
+    </section>
+
+    <section id="citation" class="wide section citation-section" aria-labelledby="citation-title">
+      <div class="citation-heading"><h2 id="citation-title">BibTeX</h2><button class="button" id="copy-citation" type="button">Copy BibTeX</button></div>
+      <pre><code id="bibtex">@misc{fei2026stylerecall,
+  title  = {StyleRecall: Long-Term Appearance Consistency for Rendered Video Stylization},
+  author = {Liangzhen Fei and Zhizhen Wu and Ganggui Ding and Yazhen Yuan and Juyong Zhang},
+  year   = {2026},
+  note   = {Preprint}
+}</code></pre><p id="copy-status" role="status" class="section-note"></p>
+    </section>
+  </main>
+  <footer class="wide footer"><a class="nav-brand" href="#main"><img src="favicon.svg" alt="" width="24" height="24">StyleRecall</a><span>A memory for returning content.</span><a href="#main">Back to top</a></footer>
+
+  <dialog id="gallery-dialog" class="media-dialog"><div class="dialog-top"><div><p class="kicker" id="gallery-kind"></p><h2 id="gallery-dialog-title">Selected result</h2></div><button class="close-button" data-close type="button" aria-label="Close video viewer">Close <span aria-hidden="true">×</span></button></div><div class="viewer-toolbar"><div id="gallery-content-modes" class="segmented" role="group" aria-label="Video content"><button type="button" data-gallery-mode="ours" aria-pressed="true">StyleRecall</button><button type="button" data-gallery-mode="source" aria-pressed="false">Source</button></div><div id="gallery-style-modes" class="segmented" role="group" aria-label="Gallery style" hidden><button type="button" data-gallery-style="Anime" aria-pressed="true">Anime</button><button type="button" data-gallery-style="Watercolor" aria-pressed="false">Watercolor</button></div><button type="button" class="button" id="gallery-frames" hidden>Inspect source & revisit frames</button><span id="gallery-position"></span></div><video id="gallery-video" controls playsinline muted preload="none"></video><div class="dialog-bottom"><button type="button" class="button" id="gallery-prev">Previous clip</button><p id="gallery-caption"></p><button type="button" class="button" id="gallery-next">Next clip</button></div></dialog>
+  <dialog id="evidence-dialog" class="evidence-dialog"><div class="dialog-top"><div><p class="kicker">Across time</p><h2 id="evidence-title">Revisit evidence</h2></div><button class="close-button" data-close type="button" aria-label="Close frame comparison">Close <span aria-hidden="true">×</span></button></div><div class="viewer-toolbar"><p id="evidence-caption"></p><div class="segmented" role="group" aria-label="Frame view"><button type="button" id="evidence-full" aria-pressed="true">Full frame</button><button type="button" id="evidence-detail" aria-pressed="false">Detail crop</button></div></div><div id="evidence-grid" class="evidence-grid"></div><p class="section-note">Each row compares a method with its own earlier appearance. Detail crops use the same image coordinates for both methods at each time.</p></dialog>
+  <dialog id="figure-dialog" class="figure-dialog"><div class="dialog-top"><h2>StyleRecall framework</h2><button class="close-button" data-close type="button" aria-label="Close method figure">Close <span aria-hidden="true">×</span></button></div><img src="assets/images/method.webp" alt="Full StyleRecall method diagram."></dialog>
+</body>
+</html>
