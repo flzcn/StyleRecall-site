@@ -51,7 +51,8 @@ window.STYLE_RECALL_MEDIA = [
       "off": "assets/clips/exact-off.mp4",
       "original": "assets/clips/exact-original.mp4"
     },
-    "poster": "assets/images/exact-gallery.jpg"
+    "poster": "assets/images/downtown-watercolor-f290.webp",
+    "posterFrame": 290
   },
   {
     "key": "aligned",
@@ -96,7 +97,8 @@ window.STYLE_RECALL_MEDIA = [
       "ours": "assets/clips/airport-ours.mp4",
       "source": "assets/clips/airport-source.mp4"
     },
-    "poster": "assets/images/airport-gallery.jpg"
+    "poster": "assets/images/airport-flat-vector-f118.webp",
+    "posterFrame": 118
   },
   {
     "key": "gs-room",
@@ -153,7 +155,8 @@ window.STYLE_RECALL_MEDIA = [
       "ours": "assets/clips/airport-watercolor-ours.mp4",
       "source": "assets/clips/airport-watercolor-source.mp4"
     },
-    "poster": "assets/images/airport-watercolor-gallery.jpg",
+    "poster": "assets/images/airport-watercolor-f150.webp",
+    "posterFrame": 150,
     "frame0Note": "The first frame is the supplied style reference."
   },
   {
@@ -177,6 +180,36 @@ window.STYLE_RECALL_MEDIA = [
     "frame0Note": "The first frame is the supplied style reference."
   },
   {
+    "key": "gs-art-anime",
+    "case": "E02",
+    "title": "Art gallery",
+    "scene": "3DGS",
+    "style": "Anime",
+    "kind": "Static reconstructed scene",
+    "start": 0,
+    "end": 864,
+    "earlier": 191,
+    "revisit": 623,
+    "gap": 14.4,
+    "duration": 28.833333333333332,
+    "videos": {
+      "ours": "assets/clips/gs-art-anime-ours.mp4",
+      "source": "assets/clips/gs-art-source.mp4"
+    },
+    "poster": "assets/images/gs-art-anime-f630.webp",
+    "posterFrame": 630,
+    "evidence": {
+      "source": {
+        "earlier": "assets/images/study-art-source-earlier.webp",
+        "revisit": "assets/images/study-art-source-revisit.webp"
+      },
+      "ours": {
+        "earlier": "assets/images/study-art-anime-earlier.webp",
+        "revisit": "assets/images/study-art-anime-revisit.webp"
+      }
+    }
+  },
+  {
     "key": "gs-art",
     "case": "E02",
     "title": "Art gallery",
@@ -190,9 +223,11 @@ window.STYLE_RECALL_MEDIA = [
     "gap": 14.4,
     "duration": 28.833333333333332,
     "videos": {
-      "ours": "assets/clips/gs-art-ours.mp4"
+      "ours": "assets/clips/gs-art-ours.mp4",
+      "source": "assets/clips/gs-art-source.mp4"
     },
-    "poster": "assets/images/gs-art-gallery.jpg",
+    "poster": "assets/images/gs-art-comic-f460.webp",
+    "posterFrame": 460,
     "evidence": {
       "source": {
         "earlier": "assets/images/gs-art-source-earlier.webp",
@@ -248,7 +283,8 @@ window.STYLE_RECALL_MEDIA = [
     "videos": {
       "ours": "assets/clips/gs-grocery-ours.mp4"
     },
-    "poster": "assets/images/gs-grocery-gallery.jpg",
+    "poster": "assets/images/gs-grocery-f390.webp",
+    "posterFrame": 390,
     "evidence": {
       "source": {
         "earlier": "assets/images/gs-grocery-source-earlier.webp",
@@ -276,7 +312,8 @@ window.STYLE_RECALL_MEDIA = [
     "videos": {
       "ours": "assets/clips/gs-retail-ours.mp4"
     },
-    "poster": "assets/images/gs-retail-gallery.jpg",
+    "poster": "assets/images/gs-retail-f270.webp",
+    "posterFrame": 270,
     "evidence": {
       "source": {
         "earlier": "assets/images/gs-retail-source-earlier.webp",
@@ -312,7 +349,8 @@ window.STYLE_RECALL_MEDIA = [
       "vace": "assets/images/smallcity-anime-vace.jpg",
       "joyai": "assets/images/smallcity-anime-joyai.jpg"
     },
-    "poster": "assets/images/smallcity-anime-ours.jpg",
+    "poster": "assets/images/smallcity-anime-f240.webp",
+    "posterFrame": 240,
     "featured": true,
     "reference": "assets/images/smallcity-anime-reference.webp",
     "frame0Note": "The first frame in StyleRecall is the supplied style reference."
@@ -341,7 +379,8 @@ window.STYLE_RECALL_MEDIA = [
       "vace": "assets/images/smallcity-watercolor-vace.jpg",
       "joyai": "assets/images/smallcity-watercolor-joyai.jpg"
     },
-    "poster": "assets/images/smallcity-watercolor-ours.jpg",
+    "poster": "assets/images/smallcity-watercolor-f150.webp",
+    "posterFrame": 150,
     "featured": true,
     "reference": "assets/images/smallcity-watercolor-reference.webp",
     "frame0Note": "The first frame in StyleRecall is the supplied style reference."

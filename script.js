@@ -4,7 +4,7 @@
   if (!Array.isArray(media)) return;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const hoverDevice = window.matchMedia('(hover:hover) and (pointer:fine)');
-  const coreCases = ['dynamic', 'aligned', 'exact'].map(key => media.find(sample => sample.key === key));
+  const coreCases = ['exact', 'aligned', 'dynamic'].map(key => media.find(sample => sample.key === key));
   const players = new Set();
   const standalone = new Set();
   const $ = (selector, parent = document) => parent.querySelector(selector);
@@ -12,7 +12,8 @@
   const frameName = frame => `Frame ${frame}`;
   const methodName = baseline => baseline === 'off' ? 'History off' : 'TeleStyle (original)';
   const fullVideo = $('#full-video');
-  let presentationVersion = 0, overviewMode = 'quick', fullLoadPromise = null;
+  const highlightVideo = $('#highlight-video');
+  let presentationVersion = 0, overviewMode = 'showcase', fullLoadPromise = null;
   function pauseOthers(except) {
     if (except !== fullVideo) presentationVersion++;
     players.forEach(player => { if (player !== except) player.pause(); });
@@ -45,7 +46,7 @@
 
   class PairPlayer extends window.StyleRecallComparison {
     constructor(root, sample, baseline, hero = false) {
-      super(root, pauseOthers); this.hero = hero;
+      super(root, pauseOthers, 30); this.hero = hero;
       players.add(this); this.setCase(sample, baseline);
     }
     setCase(sample, baseline, initialTime = (sample.revisit - sample.start) / 30) {
@@ -66,7 +67,7 @@
   const hero = new PairPlayer($('#hero-player'), media.find(sample => sample.key === 'exact'), 'off', true);
   const comparison = new PairPlayer($('#comparison-player'), selectedCase, selectedBaseline);
   const caseNames = {dynamic:'Returning character', exact:'Same-view revisit', aligned:'Changed-view revisit'};
-  $('#case-tabs').innerHTML = coreCases.map((sample, i) => `<button class="case-tab" id="case-${sample.key}" type="button" role="tab" aria-controls="comparison-panel" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-case="${sample.key}"><img src="${sample.poster}" alt="" width="160" height="91" loading="lazy"><div><strong>${caseNames[sample.key]}</strong><span>${sample.scene} · ${sample.style}</span></div></button>`).join('');
+  $('#case-tabs').innerHTML = coreCases.map((sample, i) => `<button class="case-tab" id="case-${sample.key}" type="button" role="tab" aria-controls="comparison-panel" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-case="${sample.key}"><img src="assets/images/${sample.key}-ours-revisit.webp" alt="" width="160" height="91" loading="lazy"><div><strong>${caseNames[sample.key]}</strong><span>${sample.scene} · ${sample.style}</span></div></button>`).join('');
   function chooseCase(sample) {
     selectedCase = sample; comparison.setCase(sample, selectedBaseline);
     $('#compare-title').textContent = caseNames[sample.key]; $('#compare-focus').textContent = sample.focus;
@@ -140,11 +141,11 @@
   players.forEach(player => playerObserver.observe(player.root));
 
   const indices = keys => keys.map(key => media.findIndex(sample => sample.key === key));
-  const selectedKeys = ['smallcity-anime', 'airport-watercolor', 'downtown-character', 'gs-shop'];
-  const moreKeys = ['dynamic', 'airport', 'aligned', 'exact'];
-  const gsKeys = ['gs-art', 'gs-plants', 'gs-retail', 'gs-grocery', 'gs-room', 'gs-shop'];
+  const selectedKeys = ['airport', 'smallcity-anime', 'exact', 'gs-art'];
+  const moreKeys = ['dynamic', 'airport-watercolor', 'gs-art-anime', 'smallcity-watercolor', 'downtown-character', 'aligned', 'gs-shop'];
+  const gsKeys = ['gs-art-anime', 'gs-grocery', 'gs-room', 'gs-shop', 'gs-art', 'gs-retail', 'gs-plants'];
   const galleryGroups = {
-    ue: indices([...selectedKeys, 'smallcity-watercolor', ...moreKeys]),
+    ue: indices([...selectedKeys, ...moreKeys]),
     gs: indices(gsKeys),
     smallcity: indices(['smallcity-anime', 'smallcity-watercolor'])
   };
@@ -152,8 +153,8 @@
     'smallcity-anime':'Small City', 'smallcity-watercolor':'Small City',
     'airport-watercolor':'Airport arrivals', 'downtown-character':'Downtown in motion',
     'dynamic':'A returning character', 'airport':'Airport concourse',
-    'exact':'Downtown revisit', 'aligned':'A different view',
-    'gs-shop':'Neighborhood shop', 'gs-art':'Art gallery', 'gs-plants':'Plant-filled interior',
+    'exact':'Downtown', 'aligned':'A different view',
+    'gs-shop':'Neighborhood shop', 'gs-art':'Art gallery', 'gs-art-anime':'Art gallery', 'gs-plants':'Plant-filled interior',
     'gs-retail':'Retail interior', 'gs-grocery':'Grocery store', 'gs-room':'Living room'
   };
   const displaySubtitles = {
@@ -161,7 +162,7 @@
     'airport-watercolor':'Terminal concourse · Unreal Engine', 'downtown-character':'Moving character · Unreal Engine',
     'dynamic':'Returning character · Unreal Engine', 'airport':'Terminal concourse · Unreal Engine',
     'exact':'Street revisit · Unreal Engine', 'aligned':'Changed viewpoint · Unreal Engine',
-    'gs-shop':'Reconstructed interior · 3DGS', 'gs-art':'Reconstructed gallery · 3DGS',
+    'gs-shop':'Reconstructed interior · 3DGS', 'gs-art':'Reconstructed gallery · 3DGS', 'gs-art-anime':'Reconstructed gallery · 3DGS',
     'gs-plants':'Reconstructed interior · 3DGS', 'gs-retail':'Reconstructed store · 3DGS',
     'gs-grocery':'Reconstructed aisle · 3DGS', 'gs-room':'Reconstructed room · 3DGS'
   };
@@ -179,15 +180,24 @@
   renderGallery($('#applications-more-grid'), 'gs', gsKeys.slice(3));
   $$('[data-gallery]').forEach(button => {
     const video = $('video', button); standalone.add(video);
+    const sample = media[Number(button.dataset.gallery)];
+    const posterTime = Number.isFinite(sample.posterFrame) ? (sample.posterFrame - sample.start) / 30 : null;
+    function stopPreview() {
+      video.pause();
+      if (posterTime !== null && video.readyState >= 1) video.currentTime = posterTime;
+    }
     button.addEventListener('click', () => openGallery(Number(button.dataset.gallery), button.dataset.group));
     button.addEventListener('mouseenter', () => {
       if (!hoverDevice.matches || reducedMotion.matches) return;
       pauseOthers(video); video.muted = true;
-      if (!video.getAttribute('src')) video.src = video.dataset.preview;
+      if (!video.getAttribute('src')) {
+        video.src = video.dataset.preview;
+        if (posterTime !== null) video.currentTime = posterTime;
+      }
       video.play().catch(() => {});
     });
-    button.addEventListener('mouseleave', () => video.pause());
-    button.addEventListener('blur', () => video.pause());
+    button.addEventListener('mouseleave', stopPreview);
+    button.addEventListener('blur', stopPreview);
   });
   const previewObserver = new IntersectionObserver(entries => entries.forEach(entry => { if (!entry.isIntersecting) entry.target.pause(); }), {threshold:0});
   $$('[data-preview]').forEach(video => previewObserver.observe(video));
@@ -259,9 +269,77 @@
   $$('[data-close]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
   $$('dialog').forEach(dialog => dialog.addEventListener('click', event => { if (event.target === dialog) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close(); } }));
 
+  const shots = $$('[data-shot-start]');
+  const highlightToggle = $('#highlight-toggle');
+  let autoTried = false, highlightsInView = false, pendingShot = null;
+  function updateHighlightButton() {
+    const playing = !highlightVideo.paused;
+    highlightToggle.setAttribute('aria-label', playing ? 'Pause highlights' : 'Play highlights');
+    highlightToggle.firstElementChild.textContent = playing ? 'Ⅱ' : '▶';
+    highlightToggle.lastElementChild.textContent = playing ? 'Pause' : 'Play';
+  }
+  function markActiveShot(active) {
+    shots.forEach(shot => shot.setAttribute('aria-pressed', String(shot === active)));
+  }
+  function updateActiveShot(event) {
+    if (highlightVideo.seeking) return;
+    if (pendingShot && event.type === 'seeked') pendingShot.seekIssued = false;
+    if (highlightVideo.readyState < 2) return;
+    const active = shots.findLast(shot => Number(shot.dataset.shotStart) <= highlightVideo.currentTime + 0.001);
+    if (pendingShot) {
+      if (pendingShot.seekIssued || active !== pendingShot.button) return;
+      pendingShot = null;
+    }
+    markActiveShot(active);
+  }
+  function playHighlights() {
+    autoTried = true;
+    highlightVideo.play().catch(updateHighlightButton);
+  }
+  function maybeAutoplayHighlights() {
+    if (autoTried || !highlightsInView || overviewMode !== 'showcase' || document.hidden ||
+        reducedMotion.matches || navigator.connection?.saveData || document.querySelector('dialog[open]')) return;
+    playHighlights();
+  }
+  function seekRequestedShot() {
+    if (!pendingShot || pendingShot.seekIssued || highlightVideo.readyState < 1) return;
+    const target = Number(pendingShot.button.dataset.shotStart);
+    if (!highlightVideo.seeking && Math.abs(highlightVideo.currentTime - target) < 0.001) {
+      pendingShot = null;
+      return;
+    }
+    // With a progressive download, the target may become seekable only as more bytes arrive.
+    const ranges = highlightVideo.seekable;
+    for (let i = 0; i < ranges.length; i++) {
+      if (ranges.start(i) <= target && target <= ranges.end(i)) {
+        pendingShot.seekIssued = true;
+        highlightVideo.currentTime = target;
+        return;
+      }
+    }
+  }
+  shots.forEach(shot => shot.addEventListener('click', () => {
+    pendingShot = {button: shot, seekIssued: false};
+    markActiveShot(shot);
+    seekRequestedShot();
+    playHighlights();
+  }));
+  ['loadedmetadata', 'progress', 'canplay'].forEach(type => highlightVideo.addEventListener(type, seekRequestedShot));
+  highlightVideo.addEventListener('seeked', updateActiveShot);
+  highlightVideo.addEventListener('timeupdate', updateActiveShot);
+  highlightVideo.addEventListener('play', updateHighlightButton);
+  highlightVideo.addEventListener('pause', updateHighlightButton);
+  highlightToggle.addEventListener('click', () => {
+    if (highlightVideo.paused) playHighlights();
+    else highlightVideo.pause();
+  });
+  highlightVideo.controls = false;
+  $('#highlight-controls').hidden = false;
+  standalone.add(highlightVideo);
   standalone.add(fullVideo);
   standalone.forEach(video => video.addEventListener('play', () => {
-    if (video === fullVideo && overviewMode !== 'full') { video.pause(); return; }
+    if ((video === fullVideo && overviewMode !== 'full') ||
+        (video === highlightVideo && (overviewMode !== 'showcase' || document.hidden))) { video.pause(); return; }
     pauseOthers(video);
   }));
   async function loadFullVideo() {
@@ -286,39 +364,64 @@
   const overviewTabs = $$('[data-overview]');
   function selectOverview(mode, play = false) {
     pauseOthers(); overviewMode = mode;
-    $('#quick-demo').hidden = mode !== 'quick'; $('#full-demo').hidden = mode !== 'full';
     $('#presentation-status').textContent = '';
-    overviewTabs.forEach(tab => { const active = tab.dataset.overview === mode; tab.setAttribute('aria-selected', String(active)); tab.tabIndex = active ? 0 : -1; });
+    overviewTabs.forEach(tab => {
+      const active = tab.dataset.overview === mode;
+      document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+    });
     if (play && mode === 'full') playFullPresentation();
-    if (play && mode === 'quick') { hero.hasBeenUsed = true; hero.play(); }
+    if (play && mode === 'showcase' && !reducedMotion.matches && !navigator.connection?.saveData) playHighlights();
+  }
+  function activateOverview(tab, play) {
+    if (overviewMode !== tab.dataset.overview) selectOverview(tab.dataset.overview, play);
+    const hash = '#' + tab.getAttribute('aria-controls');
+    if (location.hash !== hash) history.replaceState(history.state, '', hash);
   }
   overviewTabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => selectOverview(tab.dataset.overview, true));
+    tab.addEventListener('click', () => activateOverview(tab, true));
     tab.addEventListener('keydown', event => {
       let next;
       if (event.key === 'ArrowRight') next = (i + 1) % overviewTabs.length;
       if (event.key === 'ArrowLeft') next = (i + overviewTabs.length - 1) % overviewTabs.length;
       if (event.key === 'Home') next = 0;
       if (event.key === 'End') next = overviewTabs.length - 1;
-      if (next !== undefined) { event.preventDefault(); overviewTabs[next].focus(); selectOverview(overviewTabs[next].dataset.overview); }
+      if (next !== undefined) { event.preventDefault(); overviewTabs[next].focus(); activateOverview(overviewTabs[next], false); }
     });
   });
   $$('[data-show-full]').forEach(link => link.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     selectOverview('full', true);
   }));
-  $$('[data-seek]').forEach(button => button.addEventListener('click', () => playFullPresentation(Number(button.dataset.seek))));
+  const chapters = $$('[data-seek]');
+  chapters.forEach(button => button.addEventListener('click', () => playFullPresentation(Number(button.dataset.seek))));
   function applyPresentationHash() {
     // A click can already have started playback before the fragment changes.
-    if (location.hash === '#full-demo' && overviewMode !== 'full') selectOverview('full');
-    if (location.hash === '#quick-demo' && overviewMode !== 'quick') selectOverview('quick');
+    const tab = overviewTabs.find(item => '#' + item.getAttribute('aria-controls') === location.hash);
+    if (tab && overviewMode !== tab.dataset.overview) selectOverview(tab.dataset.overview);
   }
   window.addEventListener('hashchange', applyPresentationHash);
   applyPresentationHash();
-  fullVideo.addEventListener('timeupdate', () => {
-    const chapters = $$('[data-seek]'); const active = [...chapters].reverse().find(button => Number(button.dataset.seek) <= fullVideo.currentTime + .04);
-    chapters.forEach(button => button.classList.toggle('active', button === active));
-  });
+  new IntersectionObserver(([entry]) => {
+    highlightsInView = entry.intersectionRatio >= 0.25;
+    if (!entry.isIntersecting && !highlightVideo.paused) {
+      highlightVideo.pause();
+      autoTried = false;
+    }
+    if (highlightsInView) maybeAutoplayHighlights();
+  }, {threshold:[0, 0.25]}).observe(highlightVideo);
+  const latestChaptersFirst = [...chapters].reverse();
+  function updateCurrentChapter() {
+    const current = latestChaptersFirst.find(button => Number(button.dataset.seek) <= fullVideo.currentTime + .04);
+    chapters.forEach(button => {
+      if (button === current) button.setAttribute('aria-current', 'time');
+      else button.removeAttribute('aria-current');
+    });
+  }
+  updateCurrentChapter();
+  fullVideo.addEventListener('timeupdate', updateCurrentChapter);
+  fullVideo.addEventListener('seeked', updateCurrentChapter);
   $('#copy-citation').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText($('#bibtex').textContent); $('#copy-status').textContent = 'BibTeX copied.'; }
     catch { const range = document.createRange(); range.selectNodeContents($('#bibtex')); const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range); $('#copy-status').textContent = 'Citation selected. Press Ctrl+C or Command+C to copy.'; }
@@ -342,8 +445,9 @@
       }
     });
   }
-  const warmIdle = window.requestIdleCallback || (fn => setTimeout(fn, 500));
-  warmIdle(() => evidenceUrls(media.find(s => s.key === 'exact'), 'off').forEach(warmImage));
+  const warmComparison = () => evidenceUrls(hero.sample, 'off').forEach(warmImage);
+  $('#overview-quick-tab').addEventListener('pointerenter', warmComparison, {once:true});
+  $('#overview-quick-tab').addEventListener('focus', warmComparison, {once:true});
   const navObserver = new IntersectionObserver(entries => {
     const visible = entries.filter(entry => entry.isIntersecting).sort((a,b) => a.boundingClientRect.top - b.boundingClientRect.top);
     if (visible[0]) highlightNavigation(visible[0].target.id);
@@ -354,7 +458,10 @@
     if (entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= .8)) highlightNavigation(null);
   }, {rootMargin:'-90px 0px 0px 0px', threshold:[0,.8]});
   mastheadObserver.observe($('.masthead'));
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pauseOthers(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pauseOthers();
+    else maybeAutoplayHighlights();
+  });
   reducedMotion.addEventListener('change', event => { if (event.matches) pauseOthers(); });
   window.STYLE_RECALL_UI = {
     pauseOthers, openGallery,

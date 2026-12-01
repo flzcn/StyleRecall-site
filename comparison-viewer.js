@@ -6,10 +6,10 @@
 
   // A shared clock and transport control the videos. The wipe changes only clipping.
   class ComparisonViewer {
-    constructor(root, pauseOthers) {
+    constructor(root, pauseOthers, initialSplit = 50) {
       this.root = root; this.pauseOthers = pauseOthers;
       this.videos = []; this.action = 0; this.version = 0;
-      this.layout = 'wipe'; this.split = 50; this.sourceVisible = false;
+      this.layout = 'wipe'; this.split = initialSplit; this.sourceVisible = false;
       this.playing = false; this.time = 0;
       this.root.classList.add('comparison-viewer');
       document.addEventListener('click', event => {
