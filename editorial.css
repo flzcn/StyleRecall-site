@@ -126,10 +126,17 @@ main {
   color: var(--muted);
 }
 .author-notes {
+  --note-gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--note-gap);
   margin-top: 3px;
   font-size: 0.71875rem;
   color: var(--secondary);
 }
+.author-notes > span { padding: 0; white-space: nowrap; }
+.author-notes > span + span::before { content: "·" / ""; margin-inline-end: var(--note-gap); }
 .paper-actions { margin-top: 10px; gap: 8px; flex-wrap: wrap; }
 .paper-actions .button {
   padding: 6px 15px;
@@ -1121,7 +1128,7 @@ select::-ms-expand { display: none; }
   .paper-title { font-size: 19px; }
   .authors { font-size: 0.875rem; gap: 7px 14px; margin-top: 12px; }
   .affiliations { font-size: 0.75rem; }
-  .author-notes { font-size: 0.6875rem; }
+  .author-notes { --note-gap: 6px; font-size: 0.6875rem; }
 
   .overview-heading { gap: 10px; }
   .overview-heading h2 { font-size: 21px; }
@@ -1215,6 +1222,7 @@ select::-ms-expand { display: none; }
 }
 
 @media (max-width: 370px) {
+  .author-notes > span + span::before { content: none; }
   .highlight-scene-list button { grid-template-columns: 30px minmax(0, 1fr); gap: 4px; padding-inline: 3px; }
   .full-presentation-shell .chapters { grid-template-columns: 1fr; }
   .overview-tabs button span { display: block; margin: 1px 0 0; }

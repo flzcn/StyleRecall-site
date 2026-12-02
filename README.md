@@ -4,7 +4,7 @@ Project website for **StyleRecall: Long-Term Appearance Consistency for Rendered
 
 [Project page](https://flzcn.github.io/StyleRecall-site/) · [Paper and appendix](https://flzcn.github.io/StyleRecall-site/assets/paper/StyleRecall.pdf)
 
-Liangzhen Fei, Zhizhen Wu and Ganggui Ding contributed equally. Yazhen Yuan and Juyong Zhang are the corresponding authors.
+Liangzhen Fei, Zhizhen Wu and Ganggui Ding contributed equally. Yazhen Yuan and Juyong Zhang are the corresponding authors. Yazhen Yuan is the project lead.
 
 This repository contains the static website, demonstration media and manuscript.
 
