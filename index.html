@@ -16,7 +16,10 @@
   <meta name="citation_title" content="StyleRecall: Long-Term Appearance Consistency for Rendered Video Stylization">
   <meta name="citation_author" content="Liangzhen Fei"><meta name="citation_author" content="Zhizhen Wu"><meta name="citation_author" content="Ganggui Ding"><meta name="citation_author" content="Yazhen Yuan"><meta name="citation_author" content="Juyong Zhang">
   <meta name="citation_date" content="2026">
-  <meta name="citation_pdf_url" content="https://flzcn.github.io/StyleRecall-site/assets/paper/StyleRecall.pdf">
+  <meta name="citation_arxiv_id" content="2612.31079">
+  <meta name="citation_doi" content="10.48550/arXiv.2612.31079">
+  <meta name="citation_abstract_html_url" content="https://arxiv.org/abs/2612.31079">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.31079">
   <link rel="icon" href="favicon.svg?v=3" type="image/svg+xml">
   <script>
     if (new URLSearchParams(location.search).get('palette') === 'coral') {
@@ -41,7 +44,8 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-nav"><nav class="wide nav-inner" aria-label="Main navigation">
     <a class="nav-brand" href="#main"><img src="favicon.svg?v=3" alt="" width="27" height="27">StyleRecall</a>
-    <div class="nav-links"><a href="#overview">Overview</a><a href="#gallery">Gallery</a><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#revisits">Comparisons</a><a href="#applications">3DGS</a></div><a class="nav-paper" href="assets/paper/StyleRecall.pdf" target="_blank" rel="noopener">Paper <span class="pdf-tag">PDF</span></a>
+    <div class="nav-links"><a href="#overview">Overview</a><a href="#gallery">Gallery</a><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#revisits">Comparisons</a><a href="#applications">3DGS</a></div>
+    <a class="nav-paper" href="https://arxiv.org/pdf/2612.31079" target="_blank" rel="noopener">Paper PDF</a>
   </nav></header>
   <main id="main">
     <section class="masthead wide" aria-labelledby="title">
@@ -57,7 +61,7 @@
       <div class="affiliations"><span><sup>1</sup><abbr title="University of Science and Technology of China">USTC</abbr></span><span><sup>2</sup>Tencent</span><span><sup>3</sup>Universität Stuttgart</span><span><sup>4</sup>Max Planck Institute for Intelligent Systems</span><span><sup>5</sup>Zhejiang University</span></div>
       <p class="author-notes"><span>* Equal contribution</span> <span>† Corresponding authors</span> <span>‡ Project lead</span></p>
       <div class="paper-actions">
-        <a class="button solid" href="assets/paper/StyleRecall.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h7l4 4v12H5zM12 2v5h4M8 11h5M8 14h5"/></svg>Paper</a>
+        <a class="button solid" href="https://arxiv.org/abs/2612.31079" target="_blank" rel="noopener"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h7l4 4v12H5zM12 2v5h4M8 11h5M8 14h5"/></svg>arXiv</a>
         <a class="button" href="#full-demo" data-show-full><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5.5 15 10l-8 4.5z"/></svg>Video <span class="action-meta">4 min</span></a>
         <a class="button" href="#citation"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7 3.5 10 7 13M13 7l3.5 3L13 13M11 4.5 9 15.5"/></svg>BibTeX</a>
       </div>
@@ -181,16 +185,19 @@
       <div class="citation-box">
         <button class="button citation-copy" id="copy-citation" type="button">Copy BibTeX</button>
         <pre><code id="bibtex">@misc{fei2026stylerecall,
-  title  = {StyleRecall: Long-Term Appearance Consistency for Rendered Video Stylization},
+  title = {{StyleRecall}: Long-Term Appearance Consistency for Rendered Video Stylization},
   author = {Liangzhen Fei and Zhizhen Wu and Ganggui Ding and Yazhen Yuan and Juyong Zhang},
-  year   = {2026},
-  note   = {Preprint}
+  year = {2026},
+  eprint = {2612.31079},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url = {https://arxiv.org/abs/2612.31079}
 }</code></pre>
       </div>
       <p id="copy-status" role="status" class="section-note"></p>
     </section>
   </main>
-  <footer class="wide footer"><a class="nav-brand" href="#main"><img src="favicon.svg?v=3" alt="" width="24" height="24">StyleRecall</a><span>Preprint · 2026</span><a href="#main">Back to top</a></footer>
+  <footer class="wide footer"><a class="nav-brand" href="#main"><img src="favicon.svg?v=3" alt="" width="24" height="24">StyleRecall</a><span><a href="https://arxiv.org/abs/2612.31079" target="_blank" rel="noopener">arXiv:2612.31079 [cs.CV]</a></span><a href="#main">Back to top</a></footer>
 
   <dialog id="gallery-dialog" class="media-dialog"><div class="dialog-top"><div><p class="kicker" id="gallery-kind"></p><h2 id="gallery-dialog-title">Selected result</h2></div><button class="close-button" data-close type="button" aria-label="Close video viewer">Close <span aria-hidden="true">×</span></button></div><div class="viewer-toolbar"><div id="gallery-content-modes" class="segmented" role="group" aria-label="Video content"><button type="button" data-gallery-mode="ours" aria-pressed="true">StyleRecall</button><button type="button" data-gallery-mode="source" aria-pressed="false">Source</button></div><div id="gallery-style-modes" class="segmented" role="group" aria-label="Gallery style" hidden><button type="button" data-gallery-style="Anime" aria-pressed="true">Anime</button><button type="button" data-gallery-style="Watercolor" aria-pressed="false">Watercolor</button></div><button type="button" class="button" id="gallery-frames" hidden>Revisit frames</button><span id="gallery-position"></span></div><video id="gallery-video" controls playsinline muted preload="none"></video><div class="dialog-bottom"><button type="button" class="button" id="gallery-prev">Previous clip</button><p id="gallery-caption"></p><button type="button" class="button" id="gallery-next">Next clip</button></div></dialog>
   <dialog id="evidence-dialog" class="evidence-dialog"><div class="dialog-top"><div><p class="kicker">Across time</p><h2 id="evidence-title">Revisit evidence</h2></div><button class="close-button" data-close type="button" aria-label="Close frame comparison">Close <span aria-hidden="true">×</span></button></div><div class="viewer-toolbar"><p id="evidence-caption"></p><div class="segmented" role="group" aria-label="Frame view"><button type="button" id="evidence-full" aria-pressed="true">Full frame</button><button type="button" id="evidence-detail" aria-pressed="false">Detail crop</button></div></div><div id="evidence-grid" class="evidence-grid"></div><p class="section-note">Each row compares a method with its own earlier appearance. Detail crops use the same image coordinates for both methods at each time.</p></dialog>

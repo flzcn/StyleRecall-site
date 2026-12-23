@@ -2,11 +2,25 @@
 
 Project website for **StyleRecall: Long-Term Appearance Consistency for Rendered Video Stylization**.
 
-[Project page](https://flzcn.github.io/StyleRecall-site/) · [Paper and appendix](https://flzcn.github.io/StyleRecall-site/assets/paper/StyleRecall.pdf)
+[Project page](https://flzcn.github.io/StyleRecall-site/) · [arXiv:2612.31079](https://arxiv.org/abs/2612.31079) · [Paper and appendix (PDF)](https://arxiv.org/pdf/2612.31079)
 
 Liangzhen Fei and Zhizhen Wu share first authorship. Yazhen Yuan and Juyong Zhang are the corresponding authors. Yazhen Yuan is the project lead.
 
-This repository contains the static website, demonstration media and manuscript.
+This repository contains the static website, demonstration media and a [local copy of the manuscript](assets/paper/StyleRecall.pdf).
+
+## Citation
+
+```bibtex
+@misc{fei2026stylerecall,
+  title = {{StyleRecall}: Long-Term Appearance Consistency for Rendered Video Stylization},
+  author = {Liangzhen Fei and Zhizhen Wu and Ganggui Ding and Yazhen Yuan and Juyong Zhang},
+  year = {2026},
+  eprint = {2612.31079},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url = {https://arxiv.org/abs/2612.31079}
+}
+```
 
 ## Website editions
 
@@ -50,7 +64,7 @@ The default palette pairs cobalt blue with apricot. Append `?palette=coral` to p
 - Small City compares complete systems: original TeleStyle, windowed VACE-14B and native-streaming JoyAI-0811. These are not same-checkpoint memory ablations. The setup note discloses unequal model/sampling budgets and first-frame provenance.
 - Three revisit cases, with separately labeled original-backbone and same-checkpoint history-off comparisons.
 - Original-pixel frame pairs and equal-coordinate detail crops. Changed viewpoints are not presented as geometrically aligned images.
-- The full narrated video appears only in the opening presentation area. Method figure, unchanged paper PDF and citation are retained.
+- The full narrated video appears only in the opening presentation area.
 - Responsive wipe and side-by-side viewing on phones, synchronized method switches, keyboard controls and reduced-motion support. Earlier/revisit frame evidence remains in separate columns, including when camera viewpoints change.
 
 ## Evidence and media
@@ -71,4 +85,4 @@ https://flzcn.github.io/StyleRecall-site/
 
 The `.nojekyll` file allows direct static publication. No build dependencies are required. Push updates to `main` to publish a new website version.
 
-The paper button links to the manuscript hosted on this site. An arXiv link and a separate research-code link can be added when available. No conference acceptance is implied.
+The arXiv button opens the paper's abstract page. The Paper PDF link in the navigation bar opens the full paper on arXiv.
